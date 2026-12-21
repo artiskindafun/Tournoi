@@ -108,6 +108,23 @@ export class Room extends DurableObject {
       }
       return reply({ t: "setGuest", ok: true, guestCode: guest });
     }
+    if (m.t === "register") {
+      // Un invité demande à être inscrit (ou dit quel joueur il est). Le host doit accepter.
+      const att = ws.deserializeAttachment() || {};
+      if (att.role !== "guest" && att.role !== "host") return reply({ t: "register", ok: false });
+      const name = String(m.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 32);
+      const pid = typeof m.pid === "string" && /^[\w\-]{1,40}$/.test(m.pid) ? m.pid : null;
+      if (!name) return reply({ t: "register", ok: false, why: "name" });
+      if ((att.n || 0) >= 6) return reply({ t: "register", ok: false, why: "many" });
+      const waiting = [...this.ctx.storage.sql.exec("SELECT data FROM docs WHERE path LIKE 'insc/%'")].filter((r) => JSON.parse(r.data).st === "wait").length;
+      if (waiting >= 80) return reply({ t: "register", ok: false, why: "full" });
+      const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+      const doc = { id: rid, name, pid, st: "wait", ts: Date.now() };
+      this.ctx.storage.sql.exec("INSERT INTO docs (path, data) VALUES (?, ?)", "insc/" + rid, JSON.stringify(doc));
+      ws.serializeAttachment({ ...att, n: (att.n || 0) + 1 });
+      this.broadcast(ws, { t: "doc", path: "insc/" + rid, data: doc });
+      return reply({ t: "register", ok: true, rid, doc });
+    }
     if (m.t === "leave") { ws.serializeAttachment({ role: null }); return reply({ t: "leave", ok: true }); }
 
     // Écritures : seulement pour le host

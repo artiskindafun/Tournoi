@@ -66,6 +66,7 @@ button,input,select{font:inherit;color:inherit}
   role:()=>ROLE,isHost:()=>ROLE==='host',hasAccess:()=>!!ROLE,needsSetup:()=>SETUP,guestCode:()=>GUEST,ready:()=>READY,onChange:f=>subs.add(f),
   async auth(code){return done(await ask({t:'auth',code}),code)},
   async setup(host,guest){const r=await ask({t:'setup',host,guest});if(r.ok)GUEST=guest;return done(r,host)},
+  async register(name,pid){const r=await ask({t:'register',name,pid});if(r.ok&&r.doc){cache.set('insc/'+r.rid,r.doc);fire('insc/'+r.rid)}return r},
   async setGuest(g){const r=await ask({t:'setGuest',guest:g});if(r.ok)GUEST=g;notify();return r},
   reset(){ROLE=null;ls.set('tavrole',null);ls.set('tavcode',null);if(open)send({t:'leave'});notify()}};
  const live=/^https?:$/.test(location.protocol);
@@ -184,6 +185,16 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 #role{position:fixed;inset:0;z-index:150;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(24px + env(safe-area-inset-top)) 22px 24px;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bgc) 60%) var(--bgc);animation:fin .7s var(--E) both}
 #role.out{opacity:0;transform:scale(1.02);transition:opacity .6s var(--E),transform .7s var(--E);pointer-events:none}
 .rl{width:min(440px,100%);display:grid;gap:14px;margin:auto}
+.mb.me{box-shadow:inset 0 0 0 2px var(--gold)}.mb.me.lose{box-shadow:inset 0 0 0 2px rgb(216 189 106/.45)}
+.pl.me .nm{color:var(--gold)}
+.tag[data-unlink]{background:none;border:0;font-family:inherit;cursor:pointer}
+.mecard{border:.5px solid rgb(216 189 106/.5)}
+.mecard .who{font-size:30px}
+.insc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line,rgb(255 255 255/.1))}
+.insc:first-of-type{border-top:0}
+.insc .row{gap:8px;flex-wrap:nowrap}
+#whoL{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+#whoL .chip[disabled]{opacity:.35}
 .rlnote{font-size:14px!important;text-align:center;margin-top:6px!important}
 .rl .d{font-size:clamp(44px,13vw,64px);display:flex;align-items:flex-end;gap:12px}
 .rl p{margin:0 0 10px;color:var(--mute);font-size:16px}
@@ -496,6 +507,7 @@ function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.
 function fuzzy(q,name){q=nrm(q);if(!q)return true;const n=nrm(name);if(n.includes(q))return true;const ws=n.split(/\s+/);if(ws.map(w=>w[0]).join('').startsWith(q.replace(/\s/g,'')))return q.length>1;if(q.length>=3)return ws.some(w=>lev(q,w.slice(0,q.length))<=1)||lev(q,n.slice(0,q.length))<=1;return false}
 const DSET={fee:20,houseMode:'per',house:5,payN:0,p3:[50,30,20],p4:[40,30,20,10],bCount:-1,bAmt:10,defLives:3,rebuyFee:20,rebuyLives:0,roundMin:0,tables:0,tie:'split',prog:false,progPct:50,voice:false,classes:{A:3,B:4,C:5},pts:[10,7,5,3,2,1],ptsPart:1,seasonStart:''};
 const newLeague=set=>({bank:[],reg:{},set:JSON.parse(JSON.stringify(set||DSET)),bounties:[],t:null,history:[],pay:{}});
+let INSC={},inscSeen=null,meLast=null;
 let S,tab='joueurs',db=null,ready=false,undo=[],prevLives={},PH={},SPEC=false,LOCKED=false,RO=false,TV=false,timeSaid='';
 const UI={q:'',filt:'all',acc:{argent:false,regles:false,points:false},pulse:null,justDrew:false,copied:false,newRow:null,dotOn:false,draft:''};
 
@@ -623,7 +635,7 @@ function addSugs(){const g=G(),q=UI.draft.trim();if(q.length<2)return[];const mi
 function addCheck(){const g=G(),q=UI.draft.trim();if(!q)return{k:'',m:''};const n=nrm(q);const ex=g.bank.find(p=>nrm(p.name)===n);if(ex)return{k:'bad',m:`${ex.name} est déjà dans la ligue`};
  const near=g.bank.find(p=>n.length>3&&lev(nrm(p.name),n)<=1);if(near)return{k:'warn',m:`Ressemble à ${near.name}. Ajouter quand même?`};return{k:'',m:''}}
 
-function vJoueurs(){const g=G(),reg=regList(),t=g.t,inT=id=>t&&t.players.some(p=>p.id===id),cls=g.set.classes,m=cash();
+function vJoueurs(){const LK=linked(),g=G(),reg=regList(),t=g.t,inT=id=>t&&t.players.some(p=>p.id===id),cls=g.set.classes,m=cash();
  const F=UI.filt,list=g.bank.filter(p=>fuzzy(UI.q,p.name)&&(F==='all'||(F==='in'?(t?inT(p.id):g.reg[p.id]!=null):F==='out'?!(t?inT(p.id):g.reg[p.id]!=null):p.cls===F)));
  const chk=addCheck(),sg=addSugs();
  return `<section class="card"><h2 class="d">Joueurs</h2><p class="sub">${t?'Tournoi en cours. Entrer ajoute un retardataire.':'Coche ceux qui jouent ce soir. Le menu Classe (A, B, C) règle les cœurs selon le niveau.'} </p>
@@ -633,7 +645,7 @@ function vJoueurs(){const g=G(),reg=regList(),t=g.t,inT=id=>t&&t.players.some(p=
  <div class="chips">${[['all','Tous'],['in',t?'En jeu':'Inscrits'],['out','Absents'],['A','Classe A'],['B','Classe B'],['C','Classe C']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-filt="${k}">${l}</button>`).join('')}</div>`:''}
  <div id="plist">${list.length?list.map(p=>{const on=t?inT(p.id):g.reg[p.id]!=null,lv=t?(inT(p.id)?P(p.id).lives:p.lives):(on?g.reg[p.id]:p.lives);return `<div class="srow" data-k="p-${p.id}"><div class="sact ed"><button class="s1" data-stat="${p.id}">Fiche</button><button class="s2" data-del="${p.id}">Retirer</button></div><div class="front" data-swipe="${p.id}"><div class="pl ${on?'':'off'}">
   ${t?(on?'<span style="width:28px"></span>':`<button class="b sm ed" data-late="${p.id}">Entrer</button>`):`<button class="ck ${on?'on':''} ed" data-reg="${p.id}" role="checkbox" aria-checked="${on}" aria-label="Inscrire ${esc(p.name)}">${CHECK}</button>`}
-  ${av(p)}<span><span class="nm" data-stat="${p.id}">${esc(p.name)}</span>${g.bounties.includes(p.id)&&on&&!t?`<span class="tag ${UI.justDrew?'pop':''}">Prime</span>`:''}</span><button class="rm ed" data-del="${p.id}" aria-label="Retirer ${esc(p.name)} de la ligue" ${t&&on?'hidden':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Retirer</span></button>
+  ${av(p)}<span><span class="nm" data-stat="${p.id}">${esc(p.name)}</span>${LK.has(p.id)?`<button class="tag" data-unlink="${p.id}" title="Inscrit sur son téléphone. Touche pour délier.">Sur son tél.</button>`:''}${g.bounties.includes(p.id)&&on&&!t?`<span class="tag ${UI.justDrew?'pop':''}">Prime</span>`:''}</span><button class="rm ed" data-del="${p.id}" aria-label="Retirer ${esc(p.name)} de la ligue" ${t&&on?'hidden':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Retirer</span></button>
   
   <div class="clsrow"><select class="cls ed ${p.cls?'on':''}" data-clsel="${p.id}" aria-label="Classe de ${esc(p.name)}" ${t&&on?'disabled':''}><option value="" ${!p.cls?'selected':''}>${p.cls?'Sans classe':'Classe'}</option>${['A','B','C'].map(c=>`<option value="${c}" ${p.cls===c?'selected':''}>Classe ${c}</option>`).join('')}</select><span class="lv">${t&&on?hc(lv):`<button class="ic ed" data-lv="${p.id}" data-d="-1" aria-label="Moins de vies">−</button>${hc(lv)}<button class="ic ed" data-lv="${p.id}" data-d="1" aria-label="Plus de vies">+</button>`}</span></div></div></div></div>`}).join(''):`<p class="sub" style="margin:8px 0 0">${g.bank.length?'Aucun joueur ne correspond.':'Aucun joueur dans cette ligue. Ajoute des noms ci-dessus.'}</p>`}</div></section>
  ${t?'':`<section class="card ed"><h2 class="d">Têtes mises à prix</h2><p class="sub">Tirage au sort parmi les inscrits.${g.set.prog?' Prime progressive : le gagnant touche '+g.set.progPct+' % et le reste s’ajoute à sa propre tête.':' Celui qui enlève la dernière vie empoche la prime.'}</p>
@@ -680,7 +692,7 @@ function vRonde(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div
  const alive=t.players.filter(p=>!p.out);
  if(isOver())return `<section class="card end"><div class="green" aria-hidden="true"><svg class="flag" viewBox="0 0 40 70" aria-hidden="true"><line x1="2" y1="3" x2="2" y2="70"/><path class="cloth" d="M3 4 L36 12 L3 21 Z"/></svg><span class="cup"></span><span class="b3 putt"><canvas data-ball="roll"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente entre':'Champion'}</span><div class="d big late" style="margin-top:8px">${t.deal?alive.map(p=>esc(p.name)).join(' · '):esc(alive[0]?.name||'—')}</div></section>`;
  const fin=alive.length<=3,nT=+g.set.tables,canDrag=!RO&&!t.matches.some(m=>m.w);
- const btn=(m,id)=>{const p=P(id);return `<button class="mb ${m.w?(m.w===id?'win':'lose'):''}" data-w="${t.matches.indexOf(m)}" data-id="${id}" ${canDrag?'data-drag':''}><span class="nm">${esc(p.name)}${primeTag(p)}</span>${dots(p)}</button>`};
+ const me=ME(),btn=(m,id)=>{const p=P(id);return `<button class="mb ${id===me?'me':''} ${m.w?(m.w===id?'win':'lose'):''}" data-w="${t.matches.indexOf(m)}" data-id="${id}" ${canDrag?'data-drag':''}><span class="nm">${esc(p.name)}${primeTag(p)}</span>${dots(p)}</button>`};
  const title=alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round;
  return `<section class="card ${fin?'final':''}"><div class="puttbar" aria-hidden="true"><span class="b3"><canvas data-ball="roll"></canvas></span></div><div class="foot"><h2 class="d" data-dec="rt">${title}</h2>${+g.set.roundMin>0?`<span class="clk ${clockOver()?'over':''}">${clockTxt()}</span>`:`<span class="lbl">${alive.length} en vie</span>`}</div>
  <p class="sub ed">Touche le gagnant : le perdant perd un cœur.${canDrag?' Appuie longtemps sur un joueur pour l’échanger avec un autre.':''}</p><p class="sub gonly">Les matchs de la ronde, mis à jour en direct par le host.</p>
@@ -688,7 +700,7 @@ function vRonde(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div
  ${t.matches.map((m,i)=>`<div class="m">${nT>0?`<span class="lbl tb">${i<nT?'Table '+(i+1):'En attente d’une table'}</span>`:''}${btn(m,m.a)}<span class="vs">vs</span>${btn(m,m.b)}</div>`).join('')}
  ${t.bye?`<p class="sub" style="margin:6px 0 0">Libre cette ronde · <b style="color:var(--ink)">${esc(P(t.bye).name)}</b></p>`:''}</section>
  <section class="card"><h2 class="d">Vies</h2><p class="sub ed">Enlève ou redonne un cœur à la main, ou fais un rachat pour un joueur éliminé.</p><p class="sub gonly">Les cœurs qu’il reste à chaque joueur.</p>
- ${t.players.slice().sort((a,b)=>a.out-b.out||b.lives-a.lives).map(p=>`<div class="pl ${p.out?'off':''}" data-k="v-${p.id}" style="grid-template-columns:auto minmax(0,1fr) auto">
+ ${t.players.slice().sort((a,b)=>a.out-b.out||b.lives-a.lives).map(p=>`<div class="pl ${p.out?'off':''} ${p.id===me?'me':''}" data-k="v-${p.id}" style="grid-template-columns:auto minmax(0,1fr) auto">
  ${av(p)}<span><span class="nm" data-stat="${p.id}" style="${p.out?'text-decoration:line-through':''}">${esc(p.name)}</span>${primeTag(p)}${p.rebuys?`<span class="tag">Rachat ×${p.rebuys}</span>`:''}<br>${dots(p)}</span>
  <span class="lv">${p.out?`<button class="b sm ed" data-rebuy="${p.id}">Rachat</button>`:`<button class="ic ed" data-adj="${p.id}" data-d="-1" aria-label="Enlever une vie">−</button>${hc(p.lives)}<button class="ic ed" data-adj="${p.id}" data-d="1" aria-label="Ajouter une vie">+</button>`}</span></div>`).join('')}</section>`}
 
@@ -790,10 +802,11 @@ function render(enter){const ae=document.activeElement,f=ae?.id,v=$('#view'),g=G
  lockUI();
  // FLIP : positions avant
  const before={};if(!enter)for(const el of v.querySelectorAll('[data-k]'))before[el.dataset.k]=el.getBoundingClientRect();
- v.innerHTML=V[tab]();
+ v.innerHTML=(tab==='joueurs'?inscCard():'')+(tab==='ronde'||tab==='bourse'||tab==='classement'?meCard():'')+V[tab]();
  if(!enter&&!REDUCE)for(const el of v.querySelectorAll('[data-k]')){const b=before[el.dataset.k];if(b){const a=el.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(Math.abs(dx)>1||Math.abs(dy)>1)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.22,1,.36,1)'})}else if(Object.keys(before).length)el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'})}
  for(const b of $$('#tabs button')){b.setAttribute('aria-selected',b.dataset.t===tab);b.querySelector('.dot')?.remove()}
  const m=cash(),dotOn=!!(m.missN&&g.t&&!RO);if(dotOn)$('#tabs button[data-t=bourse]').insertAdjacentHTML('beforeend',`<i class="dot ${UI.dotOn?'':'pop'}" aria-label="Paiements manquants"></i>`);UI.dotOn=dotOn;
+ {const n=RO?0:pendingInsc().length;if(n)$('#tabs button[data-t=joueurs]').insertAdjacentHTML('beforeend',`<i class="dot" aria-label="${n} inscriptions en attente"></i>`)}meWatch();
  pill();renderBar();
  if(enter){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(v._);v._=setTimeout(()=>v.classList.remove('enter'),2000);if(!REDUCE)srApply()}
  odoApply();decApply();xfApply();carApply();
@@ -843,7 +856,7 @@ function classSheet(){const g=G(),c=g.set.classes,cnt=k=>g.bank.filter(p=>p.cls=
  <p class="msg">${g.t?'Le tournoi en cours garde ses cœurs actuels. Le changement s’applique au prochain tournoi.':''}</p>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b w" data-close>Terminé</button></div>`)}
 function openMenu(){const pop=$('#pop'),b=$('#menuB'),fs=document.documentElement.dataset.fs||'lg';let i=0;const I=()=>`style="--i:${i++}"`;
- pop.innerHTML=`<div class="phead pi" ${I()}><b>Menu</b><button class="ic" id="popX" aria-label="Fermer le menu" style="width:36px;height:36px;font-size:16px">✕</button></div><div class="pi" ${I()}><p class="lbl" style="margin:0 0 8px">Taille du texte</p><div class="seg" id="fsSeg" style="display:flex">${[['md','Normal'],['lg','Grand'],['xl','Très grand']].map(([k,t])=>`<button style="flex:1;justify-content:center" class="${fs===k?'on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div><div class="slist"><button class="b pi" ${I()} id="theme">${ICO.th}<span id="thl"></span></button><button class="b pi" ${I()} id="tvOn">${ICO.tv}Écran géant (télé du bar)</button>${SPEC?'':`<button class="b pi" ${I()} id="roleB">${ICO.lk}<span>${window.TAUTH?.isHost()?'Changer de rôle (host)':'Changer de rôle (invité)'}</span></button>`}${window.TAUTH?.isHost()?`<button class="b pi" ${I()} id="codesB"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>Code invité et codes</button>`:''}${RO?'':`<button class="b pi" ${I()} id="clsSet"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Classes et cœurs</button>`}${!INAPP&&DESK?.install?`<button class="b pi" ${I()} id="instB" hidden>${ICO.app}<span id="instL">Installer comme app</span></button>`:''}${RO?'':`<button class="b pi" ${I()} id="share">${ICO.sh}Partager avec les joueurs</button>`}</div>`;
+ pop.innerHTML=`<div class="phead pi" ${I()}><b>Menu</b><button class="ic" id="popX" aria-label="Fermer le menu" style="width:36px;height:36px;font-size:16px">✕</button></div><div class="pi" ${I()}><p class="lbl" style="margin:0 0 8px">Taille du texte</p><div class="seg" id="fsSeg" style="display:flex">${[['md','Normal'],['lg','Grand'],['xl','Très grand']].map(([k,t])=>`<button style="flex:1;justify-content:center" class="${fs===k?'on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div><div class="slist"><button class="b pi" ${I()} id="theme">${ICO.th}<span id="thl"></span></button><button class="b pi" ${I()} id="tvOn">${ICO.tv}Écran géant (télé du bar)</button>${SPEC?'':`<button class="b pi" ${I()} id="roleB">${ICO.lk}<span>${window.TAUTH?.isHost()?'Changer de rôle (host)':'Changer de rôle (invité)'}</span></button>`}${isGuest()?`<button class="b pi" ${I()} data-who><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>${ME()?'Ce n’est pas moi':'C’est qui?'}</button>`:''}${window.TAUTH?.isHost()?`<button class="b pi" ${I()} id="codesB"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>Code invité et codes</button>`:''}${RO?'':`<button class="b pi" ${I()} id="clsSet"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Classes et cœurs</button>`}${!INAPP&&DESK?.install?`<button class="b pi" ${I()} id="instB" hidden>${ICO.app}<span id="instL">Installer comme app</span></button>`:''}${RO?'':`<button class="b pi" ${I()} id="share">${ICO.sh}Partager avec les joueurs</button>`}</div>`;
  themeUI();lockUI();instUI();pop.hidden=false;pop.classList.remove('closing','open');popOpen=true;b.setAttribute('aria-expanded','true');$('#pscrim').classList.add('on');
  const W=pop.offsetWidth,H=pop.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight;
  if(!REDUCE){pop._a?.cancel();pop._a=pop.animate([{clipPath:`inset(0 0 ${H-bh}px ${W-bw}px round 18px)`,opacity:.55},{clipPath:'inset(0 0 0 0 round 22px)',opacity:1}],{duration:1000,easing:'cubic-bezier(.25,.8,.25,1)'})}
@@ -1022,6 +1035,54 @@ window.claude?.hot?.ready?.(d=>{if(d?.draft)UI.draft=d.draft;if(d?.tab&&d.tab!==
 
 
 
+/* ---------- inscriptions des joueurs ---------- */
+function myRid(){try{return localStorage.getItem('tavrid')}catch(e){return null}}
+function setRid(v){try{v?localStorage.setItem('tavrid',v):localStorage.removeItem('tavrid')}catch(e){}}
+function meDoc(){const r=myRid();return r?INSC[r]||null:null}
+function ME(){const d=meDoc();return d&&d.st==='ok'?d.pid:null}
+function isGuest(){return!!(window.TAUTH&&window.TAUTH.role()==='guest')}
+function linked(){return new Set(Object.values(INSC).filter(d=>d.st==='ok'&&d.pid).map(d=>d.pid))}
+function pendingInsc(){return Object.values(INSC).filter(d=>d.st==='wait').sort((a,b)=>a.ts-b.ts)}
+function whoSheet(){const g=G(),taken=linked(),mine=ME();
+ sheet(`<div class="d" style="font-size:30px">C’est qui?</div><p class="sub" style="margin-top:8px">Choisis ton nom. Le host va accepter ton inscription.</p>
+ ${g.bank.length?`<div id="whoL">${g.bank.map(p=>`<button class="chip" data-me="${p.id}" ${taken.has(p.id)&&p.id!==mine?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:''}
+ <form id="meF" style="margin-top:12px"><div class="row"><label class="fl"><input id="meN" placeholder=" " autocomplete="off" maxlength="32"><span>${g.bank.length?'Pas dans la liste? Ton nom':'Ton nom'}</span></label><button class="b w">M’inscrire</button></div></form>
+ <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b" data-close>Plus tard</button></div>`)}
+async function sendReg(name,pid){closeSheet();const r=await window.TAUTH.register(name,pid);
+ if(r.ok){setRid(r.rid);toast('Demande envoyée. Le host doit accepter.');render()}
+ else toast(r.offline?'Pas de connexion au serveur':r.why==='many'?'Trop de demandes depuis ce téléphone':'Inscription impossible')}
+function meCard(){if(!isGuest())return'';const d=meDoc();
+ if(!d)return `<section class="card mecard"><h2 class="d">C’est qui?</h2><p class="sub">Dis au host qui tient ce téléphone. Tes matchs et tes cœurs seront mis en évidence.</p><div class="row" style="margin-top:12px"><button class="b w" data-who>M’identifier</button></div></section>`;
+ if(d.st==='wait')return `<section class="card mecard"><span class="lbl">En attente</span><div class="d who" style="margin-top:6px">${esc(d.name)}</div><p class="sub" style="margin-top:6px">Le host doit accepter ton inscription.</p></section>`;
+ if(d.st==='no')return `<section class="card mecard"><h2 class="d">Inscription refusée</h2><p class="sub">Le host a refusé « ${esc(d.name)} ». Vérifie ton nom avec lui.</p><div class="row" style="margin-top:12px"><button class="b w" data-who>Réessayer</button></div></section>`;
+ const g=G(),pb=g.bank.find(p=>p.id===d.pid),t=g.t,pp=t&&t.players.find(p=>p.id===d.pid);let line='';
+ if(t&&pp){if(pp.out)line='Éliminé. Merci d’avoir joué!';else{const mt=t.matches.find(m=>m.a===d.pid||m.b===d.pid);if(mt){const o=P(mt.a===d.pid?mt.b:mt.a);line=mt.w?(mt.w===d.pid?'Tu as gagné ton match contre '+esc(o.name)+'.':'Tu as perdu ton match contre '+esc(o.name)+'.'):'Ton match : contre <b style="color:var(--ink)">'+esc(o.name)+'</b>'}else if(t.bye===d.pid)line='Libre cette ronde.'}}
+ else if(t)line='Pas dans le tournoi en cours.';else line=g.reg[d.pid]!=null?'Inscrit pour ce soir.':'Pas encore inscrit pour ce soir.';
+ return `<section class="card mecard"><span class="lbl">Toi</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:8px">${hc(pp.lives)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p></section>`}
+function inscCard(){if(RO)return'';const L=pendingInsc();if(!L.length)return'';const g=G();
+ return `<section class="card mecard"><h2 class="d">Inscriptions</h2><p class="sub">Des joueurs demandent à entrer depuis leur téléphone.</p>${L.map(d=>{const ex=d.pid?g.bank.find(p=>p.id===d.pid):g.bank.find(p=>nrm(p.name)===nrm(d.name));
+  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
+function inscDecide(rid,ok){const d=INSC[rid];if(!d||!db)return;const g=G();
+ if(!ok){const nd={...d,st:'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);render();return}
+ let pid=d.pid&&g.bank.some(p=>p.id===d.pid)?d.pid:null;
+ if(!pid)pid=g.bank.find(p=>nrm(p.name)===nrm(d.name))?.id||null;
+ if(!pid){pid=uid();g.bank.push({id:pid,name:d.name,lives:+g.set.defLives||3,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
+ const pb=g.bank.find(p=>p.id===pid);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
+ const nd={...d,st:'ok',pid,name:pb.name};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
+function inscUnlink(pid){if(!db)return;for(const d of Object.values(INSC))if(d.pid===pid&&d.st==='ok'){const nd={...d,st:'no'};INSC[d.id]=nd;db.doc('insc/'+d.id).set(nd)}render()}
+function meWatch(){if(!isGuest())return;const id=ME(),t=G()?.t;if(!id||!t){meLast=null;return}const pp=t.players.find(p=>p.id===id);if(!pp){meLast=null;return}
+ const mt=t.matches.find(m=>m.a===id||m.b===id),now={r:t.round,l:pp.lives,out:pp.out};
+ if(meLast){if(now.out&&!meLast.out){toast('Tu es éliminé');navigator.vibrate?.([80,60,80])}else if(now.l<meLast.l){toast('Tu as perdu un cœur');navigator.vibrate?.(80)}
+  if(now.r!==meLast.r&&!now.out){if(mt){toast('Ronde '+t.round+' : tu joues contre '+P(mt.a===id?mt.b:mt.a).name);navigator.vibrate?.(40)}else if(t.bye===id)toast('Ronde '+t.round+' : tu es libre')}}
+ meLast=now}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-me],[data-iacc],[data-iref],[data-unlink]');if(!b)return;e.stopPropagation();e.preventDefault();
+ if(b.dataset.who!==undefined){const o=popOpen;closeMenu();setTimeout(whoSheet,o?350:0)}
+ else if(b.dataset.me){const p=G().bank.find(x=>x.id===b.dataset.me);if(p)sendReg(p.name,p.id)}
+ else if(b.dataset.iacc)inscDecide(b.dataset.iacc,true);
+ else if(b.dataset.iref)inscDecide(b.dataset.iref,false);
+ else if(b.dataset.unlink)inscUnlink(b.dataset.unlink)},true);
+document.addEventListener('submit',e=>{if(e.target.id!=='meF')return;e.preventDefault();e.stopPropagation();const n=$('#meN').value.trim();if(n)sendReg(n,null)},true);
+
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
  d.innerHTML=`<div class="rl"><div class="d">Tournoi<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="spin"></canvas></span></div><p>Qui es-tu ce soir?</p>
@@ -1041,7 +1102,7 @@ async function setupFlow(first){const h1=await otp(first?'Choisis le code host':
 async function enter(want){const TA=window.TAUTH;if(!TA)return;await TA.ready();
  if(TA.needsSetup()){if(want==='guest'){toast('Le host doit d’abord créer les codes');return}if(await setupFlow(true)){closeRole();tab='joueurs';render(true)}return}
  const v=await otp(want==='host'?'Code host':'Code invité',want==='host'?'Entre le code host.':'Demande le code au host.',codeCheck(want));
- if(v){closeRole();tab=TA.isHost()?'joueurs':'ronde';render(true);toast(TA.isHost()?'Tu es host':'Bienvenue! Tu regardes en direct.')}}
+ if(v){closeRole();tab=TA.isHost()?'joueurs':'ronde';render(true);toast(TA.isHost()?'Tu es host':'Bienvenue! Tu regardes en direct.');const md=meDoc();if(!TA.isHost()&&(!md||md.st==='no'))setTimeout(whoSheet,900)}}
 function guestCodeSheet(){const g=window.TAUTH?.guestCode();sheet(`<div class="d" style="font-size:30px">Code invité</div><p class="sub" style="margin-top:10px">À donner aux joueurs pour qu’ils suivent le tournoi.</p><div class="d" style="font-size:56px;letter-spacing:.12em;margin:4px 0 18px">${esc(g||'—')}</div><div class="row" style="justify-content:flex-end"><button class="b" id="chgCodes">Changer les deux codes</button><button class="b w" id="chgGuest">Changer le code invité</button></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b" data-close>Fermer</button></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#roleB,#codesB,#chgCodes,#chgGuest');if(!b)return;e.stopPropagation();
  if(b.id==='rHost')enter('host');else if(b.id==='rGuest')enter('guest');
@@ -1080,6 +1141,9 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
   if(sn.exists){const r=sn.data();if((r.v||0)>(S.v||0)){S=norm(JSON.parse(JSON.stringify(r)));try{localStorage.setItem('tav',JSON.stringify(S))}catch(e){}render()}}
   else if(S.v>0&&!RO)db.doc('app/state').set(JSON.parse(JSON.stringify(S))).catch(()=>{})
  },()=>{clearTimeout(tm);ready=true;sy.textContent='Cet appareil'});
+ try{db.collection('insc').onSnapshot(qs=>{const nx={};(qs.docs||[]).forEach(d=>{const v=d.data();if(v)nx[d.id]=v});
+  if(window.TAUTH?.isHost()){const w=Object.values(nx).filter(d=>d.st==='wait');if(inscSeen)w.filter(d=>!inscSeen.has(d.id)).forEach(d=>toast(d.name+' demande à s’inscrire'));inscSeen=new Set(w.map(d=>d.id))}
+  INSC=nx;render()},()=>{})}catch(e){}
  try{db.collection('photos').onSnapshot(qs=>{let ch=false;(qs.docs||[]).forEach(d=>{const v=d.data()?.src;if(v&&PH[d.id]!==v){PH[d.id]=v;ch=true}});if(ch){try{localStorage.setItem('tavph',JSON.stringify(PH))}catch(e){}render()}},()=>{})}catch(e){}})();
 }
 </script>
