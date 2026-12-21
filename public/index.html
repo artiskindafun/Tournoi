@@ -66,6 +66,7 @@ button,input,select{font:inherit;color:inherit}
   role:()=>ROLE,isHost:()=>ROLE==='host',hasAccess:()=>!!ROLE,needsSetup:()=>SETUP,guestCode:()=>GUEST,ready:()=>READY,onChange:f=>subs.add(f),
   async auth(code){return done(await ask({t:'auth',code}),code)},
   async setup(host,guest){const r=await ask({t:'setup',host,guest});if(r.ok)GUEST=guest;return done(r,host)},
+  async setGuest(g){const r=await ask({t:'setGuest',guest:g});if(r.ok)GUEST=g;notify();return r},
   reset(){ROLE=null;ls.set('tavrole',null);ls.set('tavcode',null);if(open)send({t:'leave'});notify()}};
  const live=/^https?:$/.test(location.protocol);
  if(live)connect();
@@ -1041,11 +1042,12 @@ async function enter(want){const TA=window.TAUTH;if(!TA)return;await TA.ready();
  if(TA.needsSetup()){if(want==='guest'){toast('Le host doit d’abord créer les codes');return}if(await setupFlow(true)){closeRole();tab='joueurs';render(true)}return}
  const v=await otp(want==='host'?'Code host':'Code invité',want==='host'?'Entre le code host.':'Demande le code au host.',codeCheck(want));
  if(v){closeRole();tab=TA.isHost()?'joueurs':'ronde';render(true);toast(TA.isHost()?'Tu es host':'Bienvenue! Tu regardes en direct.')}}
-function guestCodeSheet(){const g=window.TAUTH?.guestCode();sheet(`<div class="d" style="font-size:30px">Code invité</div><p class="sub" style="margin-top:10px">À donner aux joueurs pour qu’ils suivent le tournoi.</p><div class="d" style="font-size:56px;letter-spacing:.12em;margin:4px 0 18px">${esc(g||'—')}</div><div class="row" style="justify-content:flex-end"><button class="b" id="chgCodes">Changer les codes</button><button class="b w" data-close>Fermer</button></div>`)}
-document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#roleB,#codesB,#chgCodes');if(!b)return;e.stopPropagation();
+function guestCodeSheet(){const g=window.TAUTH?.guestCode();sheet(`<div class="d" style="font-size:30px">Code invité</div><p class="sub" style="margin-top:10px">À donner aux joueurs pour qu’ils suivent le tournoi.</p><div class="d" style="font-size:56px;letter-spacing:.12em;margin:4px 0 18px">${esc(g||'—')}</div><div class="row" style="justify-content:flex-end"><button class="b" id="chgCodes">Changer les deux codes</button><button class="b w" id="chgGuest">Changer le code invité</button></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b" data-close>Fermer</button></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#roleB,#codesB,#chgCodes,#chgGuest');if(!b)return;e.stopPropagation();
  if(b.id==='rHost')enter('host');else if(b.id==='rGuest')enter('guest');
  else if(b.id==='roleB'){closeMenu();window.TAUTH?.reset();render();roleScreen()}
  else if(b.id==='codesB'){closeMenu();setTimeout(guestCodeSheet,300)}
+ else if(b.id==='chgGuest'){closeSheet();setTimeout(async()=>{const g=await otp('Nouveau code invité','4 chiffres. Les invités devront entrer ce nouveau code.');if(!g)return;const r=await window.TAUTH.setGuest(g);if(r.ok){toast('Nouveau code invité : '+g);setTimeout(guestCodeSheet,500)}else toast(r.why==='same'?'Ce code est déjà le code host':r.offline?'Pas de connexion au serveur':'Code refusé')},450)}
  else if(b.id==='chgCodes'){closeSheet();setTimeout(()=>setupFlow(false).then(ok=>ok&&render()),450)}},true);
 window.TAUTH?.onChange(()=>render());
 addEventListener('tav:lost',()=>{toast('Ton code n’est plus valide');render();roleScreen()});

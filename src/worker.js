@@ -94,6 +94,20 @@ export class Room extends DurableObject {
       ws.serializeAttachment({ role: "host" });
       return reply({ t: "setup", ok: true, docs: this.all(), ...this.info("host") });
     }
+    if (m.t === "setGuest") {
+      // Le host change seulement le code invité. Les invités déjà connectés doivent entrer le nouveau code.
+      const c = this.codes();
+      if (!c || this.roleOf(ws) !== "host") return reply({ t: "setGuest", ok: false });
+      const guest = String(m.guest || ""), salt = this.salt(), gh = await sha(salt + ":" + guest);
+      if (!OK_CODE.test(guest)) return reply({ t: "setGuest", ok: false, why: "format" });
+      if (gh === c.host) return reply({ t: "setGuest", ok: false, why: "same" });
+      this.setAuth("codes", { ...c, guest: gh, guestPlain: guest });
+      for (const o of this.ctx.getWebSockets()) {
+        let r = null; try { r = (o.deserializeAttachment() || {}).role } catch (e) {}
+        if (r === "guest") { try { o.serializeAttachment({ role: null }); o.close(4001, "code invité changé") } catch (e) {} }
+      }
+      return reply({ t: "setGuest", ok: true, guestCode: guest });
+    }
     if (m.t === "leave") { ws.serializeAttachment({ role: null }); return reply({ t: "leave", ok: true }); }
 
     // Écritures : seulement pour le host
