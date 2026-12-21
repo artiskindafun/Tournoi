@@ -1,11 +1,12 @@
 // Tournoi : sert l'app et garde toutes les données synchronisées en direct
 // entre tous les appareils connectés (WebSockets + Durable Object).
-// Seuls les hosts (avec un code) peuvent modifier ; les invités regardent.
+// Deux codes : le code HOST permet de tout modifier, le code INVITÉ permet de regarder.
+// Sans code valide, on ne reçoit rien.
 import { DurableObject } from "cloudflare:workers";
 
 const OK_PATH = /^[\w\-\/]{1,200}$/;
 const OK_CODE = /^\d{4,8}$/;
-const MAX_FAILS = 8;          // essais ratés permis…
+const MAX_FAILS = 10;          // essais ratés permis…
 const FAIL_WINDOW = 10 * 60e3; // …par tranche de 10 minutes
 
 async function sha(text) {
@@ -31,26 +32,33 @@ export class Room extends DurableObject {
     return r ? JSON.parse(r.v) : null;
   }
   setAuth(k, v) {
-    this.ctx.storage.sql.exec(
-      "INSERT INTO auth (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v));
+    this.ctx.storage.sql.exec("INSERT INTO auth (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v));
   }
-  hosts() { return this.getAuth("hosts") || []; }
+  codes() { return this.getAuth("codes"); } // { host: hash, guest: hash, guestPlain }
   salt() {
     let s = this.getAuth("salt");
     if (!s) { s = crypto.randomUUID(); this.setAuth("salt", s); }
     return s;
   }
-  isHost(ws) { return !!(ws.deserializeAttachment() || {}).host; }
+  roleOf(ws) { return (ws.deserializeAttachment() || {}).role || null; }
 
+  // Renvoie "host", "guest", null (mauvais code) ou "wait" (trop d'essais)
   async check(code) {
-    if (typeof code !== "string" || !OK_CODE.test(code)) return null;
+    const c = this.codes();
+    if (!c || typeof code !== "string" || !OK_CODE.test(code)) return null;
     const now = Date.now();
     this.fails = this.fails.filter((t) => now - t < FAIL_WINDOW);
-    if (this.fails.length >= MAX_FAILS) return { wait: true };
+    if (this.fails.length >= MAX_FAILS) return "wait";
     const h = await sha(this.salt() + ":" + code);
-    const who = this.hosts().find((x) => x.h === h);
-    if (!who) { this.fails.push(now); return null; }
-    return { name: who.name };
+    if (h === c.host) return "host";
+    if (h === c.guest) return "guest";
+    this.fails.push(now);
+    return null;
+  }
+
+  info(role) {
+    const c = this.codes();
+    return { role, setup: !c, guestCode: role === "host" && c ? c.guestPlain : undefined };
   }
 
   async fetch(request) {
@@ -59,10 +67,9 @@ export class Room extends DurableObject {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket attendu", { status: 426 });
       const pair = new WebSocketPair();
       this.ctx.acceptWebSocket(pair[1]);
-      pair[1].serializeAttachment({ host: false });
+      pair[1].serializeAttachment({ role: null });
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
-    if (url.pathname === "/api/state") return Response.json(this.all());
     return new Response("Introuvable", { status: 404 });
   }
 
@@ -71,43 +78,32 @@ export class Room extends DurableObject {
     try { m = JSON.parse(message); } catch { return; }
     const reply = (o) => { try { ws.send(JSON.stringify({ ...o, id: m.id })); } catch {} };
 
-    if (m.t === "hello") {
-      let host = false, who = null;
-      if (m.code) { const r = await this.check(m.code); if (r && !r.wait) { host = true; who = r.name; } }
-      ws.serializeAttachment({ host, who });
-      reply({ t: "all", docs: this.all(), host, who, setup: this.hosts().length === 0 });
-      return;
-    }
-    if (m.t === "auth") {
-      const r = await this.check(m.code);
-      if (r && r.wait) return reply({ t: "auth", ok: false, wait: true });
-      if (!r) return reply({ t: "auth", ok: false });
-      ws.serializeAttachment({ host: true, who: r.name });
-      return reply({ t: "auth", ok: true, who: r.name });
+    if (m.t === "hello" || m.t === "auth") {
+      let role = null, wait = false;
+      if (m.code) { const r = await this.check(m.code); if (r === "wait") wait = true; else role = r; }
+      ws.serializeAttachment({ role });
+      return reply({ t: m.t === "hello" ? "all" : "auth", ok: !!role, wait, docs: role ? this.all() : {}, ...this.info(role) });
     }
     if (m.t === "setup") {
-      // Premier réglage des codes (aucun host encore) ou changement par un host.
-      if (this.hosts().length && !this.isHost(ws)) return reply({ t: "setup", ok: false });
-      const list = Array.isArray(m.codes) ? m.codes.slice(0, 2) : [];
-      if (!list.length || list.some((c) => !OK_CODE.test(String(c.code || "")))) return reply({ t: "setup", ok: false });
-      const salt = this.salt(), out = [];
-      for (const c of list) out.push({ name: String(c.name || "Host").slice(0, 40), h: await sha(salt + ":" + c.code) });
-      if (out.length === 2 && out[0].h === out[1].h) return reply({ t: "setup", ok: false, same: true });
-      this.setAuth("hosts", out);
-      ws.serializeAttachment({ host: true, who: out[0].name });
-      return reply({ t: "setup", ok: true, who: out[0].name });
+      // Premier réglage (aucun code encore) ou changement par un host.
+      if (this.codes() && this.roleOf(ws) !== "host") return reply({ t: "setup", ok: false });
+      const host = String(m.host || ""), guest = String(m.guest || "");
+      if (!OK_CODE.test(host) || !OK_CODE.test(guest) || host === guest) return reply({ t: "setup", ok: false });
+      const salt = this.salt();
+      this.setAuth("codes", { host: await sha(salt + ":" + host), guest: await sha(salt + ":" + guest), guestPlain: guest });
+      ws.serializeAttachment({ role: "host" });
+      return reply({ t: "setup", ok: true, docs: this.all(), ...this.info("host") });
     }
-    if (m.t === "guest") { ws.serializeAttachment({ host: false }); return reply({ t: "guest", ok: true }); }
+    if (m.t === "leave") { ws.serializeAttachment({ role: null }); return reply({ t: "leave", ok: true }); }
 
-    // Écritures : seulement pour les hosts
+    // Écritures : seulement pour le host
     if (m.t !== "set" && m.t !== "del") return;
-    if (!this.isHost(ws)) return reply({ t: "denied" });
+    if (this.roleOf(ws) !== "host") return reply({ t: "denied" });
     if (typeof m.path !== "string" || !OK_PATH.test(m.path)) return;
     if (m.t === "set") {
       const text = JSON.stringify(m.data);
       if (text.length > 1_900_000) return;
-      this.ctx.storage.sql.exec(
-        "INSERT INTO docs (path, data) VALUES (?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data", m.path, text);
+      this.ctx.storage.sql.exec("INSERT INTO docs (path, data) VALUES (?, ?) ON CONFLICT(path) DO UPDATE SET data = excluded.data", m.path, text);
       this.broadcast(ws, { t: "doc", path: m.path, data: m.data });
     } else {
       this.ctx.storage.sql.exec("DELETE FROM docs WHERE path = ?", m.path);
@@ -115,9 +111,12 @@ export class Room extends DurableObject {
     }
   }
 
+  // N'envoie qu'aux appareils qui ont un code valide
   broadcast(from, obj) {
     const text = JSON.stringify(obj);
-    for (const w of this.ctx.getWebSockets()) if (w !== from) { try { w.send(text); } catch {} }
+    for (const w of this.ctx.getWebSockets()) {
+      if (w !== from && this.roleOf(w)) { try { w.send(text); } catch {} }
+    }
   }
 
   webSocketClose(ws, code) { try { ws.close(code, "bye"); } catch {} }

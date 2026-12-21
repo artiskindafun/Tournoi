@@ -21,7 +21,7 @@
 [data-th=light]{--fg:16 44 30;--bgc:#f2efe4;--glow:#fbf9f2;--gold:#94731c;--pri:#123a26;--pri-ink:#f6f3ea;--barbg:rgb(250 248 240/.82);--sheet:rgb(250 248 240/.97);--sheetS:#f8f6ee;--shadow:0 14px 40px rgb(20 50 30/.12);--aura:.2;--mow:rgb(20 80 40/.035);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [data-fs=lg] body{zoom:1.14}[data-fs=xl] body{zoom:1.3}
-html{background:var(--bgc)}
+html{background:var(--bgc);min-height:100%}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bgc) 60%) fixed var(--bgc);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .d{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:0}
 .lbl{font-size:14px;font-weight:500;color:var(--mute)}
@@ -36,20 +36,20 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-/* Connexion en direct au serveur Cloudflare + rôles host / invité */
+/* Connexion en direct au serveur Cloudflare + codes host / invité */
 (()=>{const cache=new Map(),dl=new Map(),cl=new Map(),pend=new Map(),subs=new Set();let ws=null,open=false,loaded=false,q=[],tries=0,seq=0;
  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
- let HOST=ls.get('tavrole')==='host'&&!!ls.get('tavcode'),WHO=ls.get('tavwho')||'',SETUP=false,readyRes;const READY=new Promise(r=>readyRes=r);setTimeout(()=>readyRes(),7000);
+ let ROLE=ls.get('tavcode')?ls.get('tavrole'):null,SETUP=false,GUEST='',readyRes;const READY=new Promise(r=>readyRes=r);setTimeout(()=>readyRes(),7000);
  const notify=()=>subs.forEach(f=>{try{f()}catch(e){}});
  const snapDoc=p=>({exists:cache.has(p),data:()=>cache.get(p),metadata:{fromCache:false}});
  const snapCol=pre=>({docs:[...cache.keys()].filter(k=>k.startsWith(pre+'/')).map(k=>({id:k.slice(pre.length+1),data:()=>cache.get(k)}))});
  const fire=p=>{(dl.get(p)||[]).forEach(f=>{try{f(snapDoc(p))}catch(e){}});for(const [pre,set] of cl)if(p.startsWith(pre+'/'))set.forEach(f=>{try{f(snapCol(pre))}catch(e){}})};
+ function load(docs){const keys=new Set(cache.keys());cache.clear();for(const k in docs)cache.set(k,docs[k]);loaded=true;for(const k of cache.keys())keys.add(k);for(const k of dl.keys())keys.add(k);keys.forEach(fire)}
+ function info(m){SETUP=!!m.setup;if(m.guestCode)GUEST=m.guestCode;if(m.role!==undefined)ROLE=m.role||null}
  function connect(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/ws')}catch(e){return retry()}
-  ws.onopen=()=>{open=true;tries=0;const code=ls.get('tavrole')==='host'?ls.get('tavcode'):null;ws.send(JSON.stringify({t:'hello',code}));q.forEach(m=>ws.send(m));q=[]};
+  ws.onopen=()=>{open=true;tries=0;ws.send(JSON.stringify({t:'hello',code:ls.get('tavcode')}));q.forEach(m=>ws.send(m));q=[]};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-   if(m.t==='all'){const was=HOST;HOST=!!m.host;WHO=m.who||WHO;SETUP=!!m.setup;
-    if(was&&!HOST&&ls.get('tavrole')==='host'){ls.set('tavcode',null);ls.set('tavrole',null);setTimeout(()=>window.dispatchEvent(new Event('tav:lost')),0)}
-    const keys=new Set(cache.keys());cache.clear();for(const k in m.docs)cache.set(k,m.docs[k]);loaded=true;for(const k of cache.keys())keys.add(k);for(const k of dl.keys())keys.add(k);keys.forEach(fire);readyRes();notify()}
+   if(m.t==='all'){const had=!!ls.get('tavcode');info(m);if(had&&!m.role&&!m.wait){ls.set('tavcode',null);ls.set('tavrole',null);setTimeout(()=>dispatchEvent(new Event('tav:lost')),0)}if(m.role)load(m.docs||{});else loaded=true;readyRes();notify()}
    else if(m.t==='doc'){if(m.data==null)cache.delete(m.path);else cache.set(m.path,m.data);fire(m.path)}
    if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id)}};
   ws.onclose=()=>{open=false;retry()};ws.onerror=()=>{}}
@@ -57,16 +57,16 @@ button,input,select{font:inherit;color:inherit}
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!open){tries=0;try{ws&&ws.close()}catch(e){}connect()}});
  const send=o=>{const s=JSON.stringify(o);if(open)ws.send(s);else q.push(s)};
  const ask=o=>new Promise(r=>{const id='r'+(++seq);pend.set(id,r);send({...o,id});setTimeout(()=>{if(pend.has(id)){pend.delete(id);r({ok:false,offline:true})}},8000)});
- const api={doc:p=>({set:d=>{cache.set(p,JSON.parse(JSON.stringify(d)));if(HOST)send({t:'set',path:p,data:d});return Promise.resolve()},
-   delete:()=>{cache.delete(p);if(HOST)send({t:'del',path:p});return Promise.resolve()},
+ const api={doc:p=>({set:d=>{cache.set(p,JSON.parse(JSON.stringify(d)));if(ROLE==='host')send({t:'set',path:p,data:d});return Promise.resolve()},
+   delete:()=>{cache.delete(p);if(ROLE==='host')send({t:'del',path:p});return Promise.resolve()},
    onSnapshot:(cb)=>{if(!dl.has(p))dl.set(p,new Set());dl.get(p).add(cb);if(loaded)cb(snapDoc(p));return()=>dl.get(p).delete(cb)}}),
   collection:pre=>({onSnapshot:(cb)=>{if(!cl.has(pre))cl.set(pre,new Set());cl.get(pre).add(cb);if(loaded)cb(snapCol(pre));return()=>cl.get(pre).delete(cb)}})};
+ const done=(r,code)=>{info(r);if(r.ok){ls.set('tavrole',r.role);ls.set('tavcode',code);load(r.docs||{})}notify();return r};
  window.TAUTH={
-  role:()=>ls.get('tavrole'),isHost:()=>HOST,who:()=>WHO,needsSetup:()=>SETUP,ready:()=>READY,onChange:f=>subs.add(f),
-  async auth(code){const r=await ask({t:'auth',code});if(r.ok){HOST=true;WHO=r.who||'';ls.set('tavrole','host');ls.set('tavcode',code);ls.set('tavwho',WHO);notify()}return r},
-  async setup(codes){const r=await ask({t:'setup',codes});if(r.ok){HOST=true;SETUP=false;WHO=r.who||'';ls.set('tavrole','host');ls.set('tavcode',codes[0].code);ls.set('tavwho',WHO);notify()}return r},
-  guest(){HOST=false;ls.set('tavrole','guest');ls.set('tavcode',null);if(open)send({t:'guest'});notify()},
-  reset(){HOST=false;ls.set('tavrole',null);ls.set('tavcode',null);if(open)send({t:'guest'});notify()}};
+  role:()=>ROLE,isHost:()=>ROLE==='host',hasAccess:()=>!!ROLE,needsSetup:()=>SETUP,guestCode:()=>GUEST,ready:()=>READY,onChange:f=>subs.add(f),
+  async auth(code){return done(await ask({t:'auth',code}),code)},
+  async setup(host,guest){const r=await ask({t:'setup',host,guest});if(r.ok)GUEST=guest;return done(r,host)},
+  reset(){ROLE=null;ls.set('tavrole',null);ls.set('tavcode',null);if(open)send({t:'leave'});notify()}};
  const live=/^https?:$/.test(location.protocol);
  if(live)connect();
  window.claude={use:async n=>n==='db'&&live?api:null};
@@ -180,9 +180,10 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 .desk button,.desk select,.desk input,.desk #pop{-webkit-app-region:no-drag;app-region:no-drag}
 
 /* écran host / invité */
-#role{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bgc) 60%) var(--bgc);animation:fin .7s var(--E) both}
+#role{position:fixed;inset:0;z-index:150;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(24px + env(safe-area-inset-top)) 22px 24px;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bgc) 60%) var(--bgc);animation:fin .7s var(--E) both}
 #role.out{opacity:0;transform:scale(1.02);transition:opacity .6s var(--E),transform .7s var(--E);pointer-events:none}
-.rl{width:min(440px,100%);display:grid;gap:14px}
+.rl{width:min(440px,100%);display:grid;gap:14px;margin:auto}
+.rlnote{font-size:14px!important;text-align:center;margin-top:6px!important}
 .rl .d{font-size:clamp(44px,13vw,64px);display:flex;align-items:flex-end;gap:12px}
 .rl p{margin:0 0 10px;color:var(--mute);font-size:16px}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;border:0;border-radius:22px;padding:20px;cursor:pointer;background:var(--glass);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.14),var(--shadow);color:var(--ink);transition:transform .35s var(--E),background-color .3s;animation:sIn .7s var(--E) both}
@@ -537,6 +538,7 @@ function closeSheet(){if(!dlg.open||dlg._closing)return;document.body.classList.
  const a=dlg.animate(mobile()?[{transform:cur},{transform:'translateY(100%)'}]:[{opacity:1,transform:'none'},{transform:'translateY(10px) scale(.98)',opacity:0}],{duration:mobile()?420:260,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
  a.onfinish=()=>{dlg.close();a.cancel();dlg._closing=false}}
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
+if(window.visualViewport){const vv=visualViewport,fit=()=>{if(!dlg.open||!mobile()){dlg.style.marginBottom='';dlg.style.maxHeight='';return}const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);dlg.style.marginBottom=kb>60?kb+'px':'';dlg.style.maxHeight=kb>60?(vv.height-12)+'px':''};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);new MutationObserver(fit).observe(dlg,{attributes:true,attributeFilter:['open']})}
 $('#pscrim').addEventListener('click',()=>closeMenu());addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)closeSheet()}});
 {let y0=null,dy=0,t0=0;dlg.addEventListener('pointerdown',e=>{if(!mobile()||!e.target.closest('.grabzone'))return;y0=e.clientY;dy=0;t0=performance.now();dlg.setPointerCapture(e.pointerId)});
@@ -781,7 +783,7 @@ const V={joueurs:vJoueurs,bourse:vBourse,ronde:vRonde,classement:vClass,saison:v
 const TABS=['joueurs','bourse','ronde','classement','saison'];
 function pill(){const b=$(`#tabs button[data-t="${tab}"]`),p=$('#npill'),n=$('#tabs');if(!b)return;p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`;if(n.scrollWidth>n.clientWidth)n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
 function render(enter){const ae=document.activeElement,f=ae?.id,v=$('#view'),g=G();
- const TA=window.TAUTH;RO=SPEC||LOCKED||!!(TA&&!TA.isHost());document.body.classList.toggle('ro',RO);$('#roTag').hidden=!RO;$('#roTag').textContent=SPEC?'Spectateur':(TA&&!TA.isHost())?'Invité · lecture seule':'Verrouillé';if(RO&&tab==='joueurs')tab='ronde';
+ const TA=window.TAUTH;RO=SPEC||LOCKED||!!(TA&&!TA.isHost());if(TA&&!TA.hasAccess()&&!$('#role'))roleScreen();document.body.classList.toggle('ro',RO);$('#roTag').hidden=!RO;$('#roTag').textContent=SPEC?'Spectateur':(TA&&!TA.isHost())?'Invité · lecture seule':'Verrouillé';if(RO&&tab==='joueurs')tab='ronde';
  const ls=$('#league');ls.innerHTML=S.leagues.map(l=>`<option value="${l.id}" ${l.id===S.cur?'selected':''}>${esc(l.name)}</option>`).join('')+'<option value="__new">+ Nouvelle ligue</option><option value="__ren">Renommer la ligue</option>';
  const ln=S.leagues.find(l=>l.id===S.cur).name;$('#leagueRO').hidden=!RO;$('#leagueRO').textContent=ln;$('#cbarL').textContent='· '+ln;
  lockUI();
@@ -840,7 +842,7 @@ function classSheet(){const g=G(),c=g.set.classes,cnt=k=>g.bank.filter(p=>p.cls=
  <p class="msg">${g.t?'Le tournoi en cours garde ses cœurs actuels. Le changement s’applique au prochain tournoi.':''}</p>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b w" data-close>Terminé</button></div>`)}
 function openMenu(){const pop=$('#pop'),b=$('#menuB'),fs=document.documentElement.dataset.fs||'lg';let i=0;const I=()=>`style="--i:${i++}"`;
- pop.innerHTML=`<div class="phead pi" ${I()}><b>Menu</b><button class="ic" id="popX" aria-label="Fermer le menu" style="width:36px;height:36px;font-size:16px">✕</button></div><div class="pi" ${I()}><p class="lbl" style="margin:0 0 8px">Taille du texte</p><div class="seg" id="fsSeg" style="display:flex">${[['md','Normal'],['lg','Grand'],['xl','Très grand']].map(([k,t])=>`<button style="flex:1;justify-content:center" class="${fs===k?'on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div><div class="slist"><button class="b pi" ${I()} id="theme">${ICO.th}<span id="thl"></span></button><button class="b pi" ${I()} id="tvOn">${ICO.tv}Écran géant (télé du bar)</button>${SPEC?'':`<button class="b pi" ${I()} id="roleB">${ICO.lk}<span>${window.TAUTH?.isHost()?'Changer de rôle (host'+(window.TAUTH.who()?' : '+esc(window.TAUTH.who()):'')+')':'Je suis un host'}</span></button>`}${window.TAUTH?.isHost()?`<button class="b pi" ${I()} id="codesB"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>Codes des hosts</button>`:''}${RO?'':`<button class="b pi" ${I()} id="clsSet"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Classes et cœurs</button>`}${!INAPP&&DESK?.install?`<button class="b pi" ${I()} id="instB" hidden>${ICO.app}<span id="instL">Installer comme app</span></button>`:''}${RO?'':`<button class="b pi" ${I()} id="share">${ICO.sh}Partager avec les joueurs</button>`}</div>`;
+ pop.innerHTML=`<div class="phead pi" ${I()}><b>Menu</b><button class="ic" id="popX" aria-label="Fermer le menu" style="width:36px;height:36px;font-size:16px">✕</button></div><div class="pi" ${I()}><p class="lbl" style="margin:0 0 8px">Taille du texte</p><div class="seg" id="fsSeg" style="display:flex">${[['md','Normal'],['lg','Grand'],['xl','Très grand']].map(([k,t])=>`<button style="flex:1;justify-content:center" class="${fs===k?'on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div><div class="slist"><button class="b pi" ${I()} id="theme">${ICO.th}<span id="thl"></span></button><button class="b pi" ${I()} id="tvOn">${ICO.tv}Écran géant (télé du bar)</button>${SPEC?'':`<button class="b pi" ${I()} id="roleB">${ICO.lk}<span>${window.TAUTH?.isHost()?'Changer de rôle (host)':'Changer de rôle (invité)'}</span></button>`}${window.TAUTH?.isHost()?`<button class="b pi" ${I()} id="codesB"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>Code invité et codes</button>`:''}${RO?'':`<button class="b pi" ${I()} id="clsSet"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Classes et cœurs</button>`}${!INAPP&&DESK?.install?`<button class="b pi" ${I()} id="instB" hidden>${ICO.app}<span id="instL">Installer comme app</span></button>`:''}${RO?'':`<button class="b pi" ${I()} id="share">${ICO.sh}Partager avec les joueurs</button>`}</div>`;
  themeUI();lockUI();instUI();pop.hidden=false;pop.classList.remove('closing','open');popOpen=true;b.setAttribute('aria-expanded','true');$('#pscrim').classList.add('on');
  const W=pop.offsetWidth,H=pop.offsetHeight,bw=b.offsetWidth,bh=b.offsetHeight;
  if(!REDUCE){pop._a?.cancel();pop._a=pop.animate([{clipPath:`inset(0 0 ${H-bh}px ${W-bw}px round 18px)`,opacity:.55},{clipPath:'inset(0 0 0 0 round 22px)',opacity:1}],{duration:1000,easing:'cubic-bezier(.25,.8,.25,1)'})}
@@ -971,7 +973,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.srow'))closeSwipes(
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(f)},{passive:true});
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;if(!raf)raf=requestAnimationFrame(f)},{passive:true})}
 
-function readHash(){const h=location.hash.slice(1);SPEC=h==='spectateur'||h==='ecran';TV=h==='ecran'?true:TV}
+function readHash(){const h=location.hash.slice(1);SPEC=false;TV=h==='ecran'?true:TV}
 addEventListener('hashchange',()=>{readHash();render(true)});
 readHash();themeUI();fsUI();render(true);
 {const fit=()=>{const t=$('#bigT'),b=$('#bigT .b3');if(!t||!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect(),z=tr.width/(t.offsetWidth||1)||1,fs=parseFloat(getComputedStyle(t).fontSize)||80;const room=Math.max(0,Math.min(fs*2.2,(tr.right-br.right)/z-6));t.style.setProperty('--room',room+'px')};fit();addEventListener('resize',fit);document.fonts?.ready.then(fit);new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['data-fs']})}
@@ -1022,32 +1024,32 @@ window.claude?.hot?.ready?.(d=>{if(d?.draft)UI.draft=d.draft;if(d?.tab&&d.tab!==
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
  d.innerHTML=`<div class="rl"><div class="d">Tournoi<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="spin"></canvas></span></div><p>Qui es-tu ce soir?</p>
- <button class="rc host" id="rHost"><svg viewBox="0 0 24 24"><path d="M8 20V3.8"/><path d="M8.4 4.2l8.6 2.9-8.6 2.9"/><ellipse cx="8" cy="20.2" rx="4.2" ry="1.3"/></svg><div><b>Host</b><span>Je gère le tournoi. Code requis.</span></div></button>
- <button class="rc" id="rGuest"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Invité</b><span>Je regarde le tournoi en direct.</span></div></button></div>`;
+ <button class="rc host" id="rHost"><svg viewBox="0 0 24 24"><path d="M8 20V3.8"/><path d="M8.4 4.2l8.6 2.9-8.6 2.9"/><ellipse cx="8" cy="20.2" rx="4.2" ry="1.3"/></svg><div><b>Host</b><span>Je gère le tournoi.</span></div></button>
+ <button class="rc" id="rGuest"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Invité</b><span>Je regarde le tournoi en direct.</span></div></button>
+ <p class="rlnote">Un code à 4 chiffres est demandé dans les deux cas.</p></div>`;
  document.body.append(d)}
 function closeRole(){const d=$('#role');if(!d)return;d.classList.add('out');setTimeout(()=>d.remove(),700)}
-const codeCheck=async c=>{const r=await window.TAUTH.auth(c);if(r.ok)return true;if(r.wait)return'Trop d’essais. Réessaie dans quelques minutes.';if(r.offline)return'Pas de connexion. Réessaie.';return'Code incorrect'};
-async function setupFlow(first){const n1=await askText(first?'Premier réglage : nom du premier host':'Nom du premier host',window.TAUTH.who()||'');if(!n1)return false;
- const c1=await otp(`Code de ${n1}`,'Choisis 4 chiffres. Garde-les secrets.');if(!c1)return false;
- const n2=await askText('Nom du deuxième host','');if(!n2)return false;
- const c2=await otp(`Code de ${n2}`,'4 chiffres, différents du premier code.');if(!c2)return false;
- if(c1===c2){toast('Les deux codes doivent être différents');return false}
- const r=await window.TAUTH.setup([{name:n1,code:c1},{name:n2,code:c2}]);
+const codeCheck=want=>async c=>{const r=await window.TAUTH.auth(c);if(r.ok){if(want==='guest'||r.role===want)return true;return true}
+ if(r.wait)return'Trop d’essais. Réessaie dans quelques minutes.';if(r.offline)return'Pas de connexion. Réessaie.';return'Code incorrect'};
+async function setupFlow(first){const h1=await otp(first?'Choisis le code host':'Nouveau code host','4 chiffres pour toi et ton père. Garde-le secret.');if(!h1)return false;
+ const g1=await otp(first?'Choisis le code invité':'Nouveau code invité','4 chiffres à donner aux joueurs. Différent du code host.');if(!g1)return false;
+ if(h1===g1){toast('Les deux codes doivent être différents');return false}
+ const r=await window.TAUTH.setup(h1,g1);
  if(!r.ok){toast(r.offline?'Pas de connexion au serveur':'Impossible d’enregistrer les codes');return false}
- toast('Codes enregistrés. Tu es host.');return true}
-async function becomeHost(){const TA=window.TAUTH;if(!TA)return;await TA.ready();
- let ok=false;if(TA.needsSetup())ok=await setupFlow(true);
- else ok=!!(await otp('Code de host','Entre ton code à 4 chiffres.',codeCheck));
- if(ok){closeRole();LOCKED=false;tab='joueurs';render(true);toast(`Bonjour ${TA.who()||'host'}`)}}
-function becomeGuest(){window.TAUTH?.guest();closeRole();tab='ronde';render(true)}
-document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#roleB,#codesB');if(!b)return;e.stopPropagation();
- if(b.id==='rHost')becomeHost();else if(b.id==='rGuest')becomeGuest();
+ sheet(`<div class="d" style="font-size:30px">Codes enregistrés</div><p class="sub" style="margin-top:10px">Code invité à donner aux joueurs :</p><div class="d" style="font-size:56px;letter-spacing:.12em;margin:4px 0 18px">${esc(g1)}</div><p class="sub">Tu pourras le revoir dans le Menu. Le code host reste secret entre toi et ton père.</p><div class="row" style="justify-content:flex-end"><button class="b w" data-close>Compris</button></div>`);return true}
+async function enter(want){const TA=window.TAUTH;if(!TA)return;await TA.ready();
+ if(TA.needsSetup()){if(want==='guest'){toast('Le host doit d’abord créer les codes');return}if(await setupFlow(true)){closeRole();tab='joueurs';render(true)}return}
+ const v=await otp(want==='host'?'Code host':'Code invité',want==='host'?'Entre le code host.':'Demande le code au host.',codeCheck(want));
+ if(v){closeRole();tab=TA.isHost()?'joueurs':'ronde';render(true);toast(TA.isHost()?'Tu es host':'Bienvenue! Tu regardes en direct.')}}
+function guestCodeSheet(){const g=window.TAUTH?.guestCode();sheet(`<div class="d" style="font-size:30px">Code invité</div><p class="sub" style="margin-top:10px">À donner aux joueurs pour qu’ils suivent le tournoi.</p><div class="d" style="font-size:56px;letter-spacing:.12em;margin:4px 0 18px">${esc(g||'—')}</div><div class="row" style="justify-content:flex-end"><button class="b" id="chgCodes">Changer les codes</button><button class="b w" data-close>Fermer</button></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#roleB,#codesB,#chgCodes');if(!b)return;e.stopPropagation();
+ if(b.id==='rHost')enter('host');else if(b.id==='rGuest')enter('guest');
  else if(b.id==='roleB'){closeMenu();window.TAUTH?.reset();render();roleScreen()}
- else if(b.id==='codesB'){closeMenu();setTimeout(()=>setupFlow(false).then(ok=>ok&&render()),300)}},true);
+ else if(b.id==='codesB'){closeMenu();setTimeout(guestCodeSheet,300)}
+ else if(b.id==='chgCodes'){closeSheet();setTimeout(()=>setupFlow(false).then(ok=>ok&&render()),450)}},true);
 window.TAUTH?.onChange(()=>render());
-addEventListener('tav:lost',()=>{toast('Ton code de host n’est plus valide');render();roleScreen()});
-if(window.TAUTH&&!SPEC&&!window.TAUTH.role())roleScreen();
-
+addEventListener('tav:lost',()=>{toast('Ton code n’est plus valide');render();roleScreen()});
+if(window.TAUTH&&!window.TAUTH.role())roleScreen();
 /* ---------- app de bureau ---------- */
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  const sq=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
