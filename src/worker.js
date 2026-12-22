@@ -119,7 +119,10 @@ export class Room extends DurableObject {
       const waiting = [...this.ctx.storage.sql.exec("SELECT data FROM docs WHERE path LIKE 'insc/%'")].filter((r) => JSON.parse(r.data).st === "wait").length;
       if (waiting >= 80) return reply({ t: "register", ok: false, why: "full" });
       const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
-      const doc = { id: rid, name, pid, st: "wait", ts: Date.now() };
+      const cls = ["A", "B", "C"].includes(m.cls) ? m.cls : "";
+      const kind = m.kind === "cls" ? "cls" : "join";
+      if (kind === "cls" && (!pid || !cls)) return reply({ t: "register", ok: false });
+      const doc = { id: rid, name, pid, cls, kind, st: "wait", ts: Date.now() };
       this.ctx.storage.sql.exec("INSERT INTO docs (path, data) VALUES (?, ?)", "insc/" + rid, JSON.stringify(doc));
       ws.serializeAttachment({ ...att, n: (att.n || 0) + 1 });
       this.broadcast(ws, { t: "doc", path: "insc/" + rid, data: doc });

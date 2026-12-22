@@ -66,7 +66,7 @@ button,input,select{font:inherit;color:inherit}
   role:()=>ROLE,isHost:()=>ROLE==='host',hasAccess:()=>!!ROLE,needsSetup:()=>SETUP,guestCode:()=>GUEST,ready:()=>READY,onChange:f=>subs.add(f),
   async auth(code){return done(await ask({t:'auth',code}),code)},
   async setup(host,guest){const r=await ask({t:'setup',host,guest});if(r.ok)GUEST=guest;return done(r,host)},
-  async register(name,pid){const r=await ask({t:'register',name,pid});if(r.ok&&r.doc){cache.set('insc/'+r.rid,r.doc);fire('insc/'+r.rid)}return r},
+  async register(name,pid,cls,kind){const r=await ask({t:'register',name,pid,cls,kind});if(r.ok&&r.doc){cache.set('insc/'+r.rid,r.doc);fire('insc/'+r.rid)}return r},
   async setGuest(g){const r=await ask({t:'setGuest',guest:g});if(r.ok)GUEST=g;notify();return r},
   reset(){ROLE=null;ls.set('tavrole',null);ls.set('tavcode',null);if(open)send({t:'leave'});notify()}};
  const live=/^https?:$/.test(location.protocol);
@@ -190,9 +190,9 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 .tag[data-unlink]{background:none;border:0;font-family:inherit;cursor:pointer}
 .mecard{border:.5px solid rgb(216 189 106/.5)}
 .mecard .who{font-size:30px}
-.insc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line,rgb(255 255 255/.1))}
+.insc{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line,rgb(255 255 255/.1))}
 .insc:first-of-type{border-top:0}
-.insc .row{gap:8px;flex-wrap:nowrap}
+.insc .row{gap:8px;flex-wrap:nowrap;justify-content:flex-end}
 #whoL{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
 #whoL .chip[disabled]{opacity:.35}
 .rlnote{font-size:14px!important;text-align:center;margin-top:6px!important}
@@ -1041,16 +1041,22 @@ function setRid(v){try{v?localStorage.setItem('tavrid',v):localStorage.removeIte
 function meDoc(){const r=myRid();return r?INSC[r]||null:null}
 function ME(){const d=meDoc();return d&&d.st==='ok'?d.pid:null}
 function isGuest(){return!!(window.TAUTH&&window.TAUTH.role()==='guest')}
-function linked(){return new Set(Object.values(INSC).filter(d=>d.st==='ok'&&d.pid).map(d=>d.pid))}
+function linked(){return new Set(Object.values(INSC).filter(d=>d.st==='ok'&&d.pid&&d.kind!=='cls').map(d=>d.pid))}
 function pendingInsc(){return Object.values(INSC).filter(d=>d.st==='wait').sort((a,b)=>a.ts-b.ts)}
-function whoSheet(){const g=G(),taken=linked(),mine=ME();
- sheet(`<div class="d" style="font-size:30px">C’est qui?</div><p class="sub" style="margin-top:8px">Choisis ton nom. Le host va accepter ton inscription.</p>
- ${g.bank.length?`<div id="whoL">${g.bank.map(p=>`<button class="chip" data-me="${p.id}" ${taken.has(p.id)&&p.id!==mine?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:''}
- <form id="meF" style="margin-top:12px"><div class="row"><label class="fl"><input id="meN" placeholder=" " autocomplete="off" maxlength="32"><span>${g.bank.length?'Pas dans la liste? Ton nom':'Ton nom'}</span></label><button class="b w">M’inscrire</button></div></form>
- <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b" data-close>Plus tard</button></div>`)}
-async function sendReg(name,pid){closeSheet();const r=await window.TAUTH.register(name,pid);
- if(r.ok){setRid(r.rid);toast('Demande envoyée. Le host doit accepter.');render()}
- else toast(r.offline?'Pas de connexion au serveur':r.why==='many'?'Trop de demandes depuis ce téléphone':'Inscription impossible')}
+const clsChips=(sel,attr)=>{const c=G().set.classes;return ['A','B','C'].map(k=>`<button type="button" class="chip ${sel===k?'on':''}" data-${attr}="${k}">Classe ${k} · ${c[k]} ${+c[k]>1?'cœurs':'cœur'}</button>`).join('')};
+function whoSheet(){const g=G(),taken=linked(),mine=ME();UI.mePick=null;UI.meCls='';
+ sheet(`<div class="d" style="font-size:30px">C’est qui?</div><p class="sub" style="margin-top:8px">Choisis ton nom et ta classe. Le host va accepter ton inscription.</p>
+ ${g.bank.length?`<div id="whoL">${g.bank.map(p=>`<button type="button" class="chip" data-mepick="${p.id}" data-cls="${p.cls||''}" ${taken.has(p.id)&&p.id!==mine?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:''}
+ <form id="meF" style="margin-top:12px"><label class="fl"><input id="meN" placeholder=" " autocomplete="off" maxlength="32"><span>${g.bank.length?'Pas dans la liste? Ton nom':'Ton nom'}</span></label>
+ <p class="lbl" style="margin:16px 0 0">Ta classe</p><div class="chips" id="clsL" style="margin-top:8px">${clsChips('','mecls')}</div>
+ <p class="sub" style="font-size:.85em;margin-top:6px">Pas sûr? Laisse vide, le host choisira.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-close>Plus tard</button><button class="b w" id="meGo" disabled>M’inscrire</button></div></form>`)}
+function whoSync(){const go=$('#meGo');if(go)go.disabled=!(UI.mePick||($('#meN')?.value||'').trim());for(const b of $$('[data-mepick]'))b.classList.toggle('on',b.dataset.mepick===UI.mePick);for(const b of $$('[data-mecls]'))b.classList.toggle('on',b.dataset.mecls===UI.meCls)}
+function clsReqSheet(){const d=meDoc(),p=G().bank.find(x=>x.id===d?.pid);if(!p)return;UI.reqCls=p.cls||'';
+ sheet(`<div class="d" style="font-size:30px">Changer de classe</div><p class="sub" style="margin-top:8px">${p.cls?'Tu es en classe '+p.cls+'. ':''}Le host doit accepter le changement.</p><div class="chips" style="margin-top:14px">${clsChips(UI.reqCls,'reqcls')}</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="b" data-close>Annuler</button><button class="b w" id="reqGo" disabled>Demander</button></div>`)}
+async function sendReg(name,pid,cls,kind){closeSheet();const r=await window.TAUTH.register(name,pid,cls||'',kind||'join');
+ if(r.ok){if(kind!=='cls')setRid(r.rid);toast(kind==='cls'?'Demande envoyée au host':'Demande envoyée. Le host doit accepter.');render()}
+ else toast(r.offline?'Pas de connexion au serveur':r.why==='many'?'Trop de demandes depuis ce téléphone':'Demande impossible')}
 function meCard(){if(!isGuest())return'';const d=meDoc();
  if(!d)return `<section class="card mecard"><h2 class="d">C’est qui?</h2><p class="sub">Dis au host qui tient ce téléphone. Tes matchs et tes cœurs seront mis en évidence.</p><div class="row" style="margin-top:12px"><button class="b w" data-who>M’identifier</button></div></section>`;
  if(d.st==='wait')return `<section class="card mecard"><span class="lbl">En attente</span><div class="d who" style="margin-top:6px">${esc(d.name)}</div><p class="sub" style="margin-top:6px">Le host doit accepter ton inscription.</p></section>`;
@@ -1058,30 +1064,42 @@ function meCard(){if(!isGuest())return'';const d=meDoc();
  const g=G(),pb=g.bank.find(p=>p.id===d.pid),t=g.t,pp=t&&t.players.find(p=>p.id===d.pid);let line='';
  if(t&&pp){if(pp.out)line='Éliminé. Merci d’avoir joué!';else{const mt=t.matches.find(m=>m.a===d.pid||m.b===d.pid);if(mt){const o=P(mt.a===d.pid?mt.b:mt.a);line=mt.w?(mt.w===d.pid?'Tu as gagné ton match contre '+esc(o.name)+'.':'Tu as perdu ton match contre '+esc(o.name)+'.'):'Ton match : contre <b style="color:var(--ink)">'+esc(o.name)+'</b>'}else if(t.bye===d.pid)line='Libre cette ronde.'}}
  else if(t)line='Pas dans le tournoi en cours.';else line=g.reg[d.pid]!=null?'Inscrit pour ce soir.':'Pas encore inscrit pour ce soir.';
- return `<section class="card mecard"><span class="lbl">Toi</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:8px">${hc(pp.lives)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p></section>`}
+ const cr=Object.values(INSC).find(x=>x.kind==='cls'&&x.pid===d.pid&&x.st==='wait');
+ return `<section class="card mecard"><span class="lbl">Toi${pb&&pb.cls?' · Classe '+pb.cls:''}</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:8px">${hc(pp.lives)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p>${cr?`<p class="sub" style="margin-top:6px">Demande de classe ${cr.cls} en attente.</p>`:pb?`<div class="row" style="margin-top:12px"><button class="b sm" data-clsreq>Changer de classe</button></div>`:''}</section>`}
 function inscCard(){if(RO)return'';const L=pendingInsc();if(!L.length)return'';const g=G();
  return `<section class="card mecard"><h2 class="d">Inscriptions</h2><p class="sub">Des joueurs demandent à entrer depuis leur téléphone.</p>${L.map(d=>{const ex=d.pid?g.bank.find(p=>p.id===d.pid):g.bank.find(p=>nrm(p.name)===nrm(d.name));
-  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
+  const cs=UI.iCls?.[d.id]??d.cls,cl=g.set.classes;
+  if(d.kind==='cls')return `<div class="insc"><span><span class="nm">${esc(ex?ex.name:d.name)}</span><br><span class="sub" style="font-size:.85em">Demande la classe ${d.cls} (${cl[d.cls]} cœurs)${ex&&ex.cls?', actuellement '+ex.cls:''}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`;
+  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span><br><select class="cls ${cs?'on':''}" data-icls="${d.id}" aria-label="Classe de ${esc(d.name)}" style="margin-top:6px"><option value="" ${!cs?'selected':''}>${ex&&ex.cls&&!d.cls?'Garder classe '+ex.cls:'Sans classe'}</option>${['A','B','C'].map(c=>`<option value="${c}" ${cs===c?'selected':''}>Classe ${c} · ${cl[c]} cœurs</option>`).join('')}</select></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
+function setCls(g,p,c){p.cls=c;p.lives=+g.set.classes[c];if(!g.t&&g.reg[p.id]!=null)g.reg[p.id]=p.lives}
 function inscDecide(rid,ok){const d=INSC[rid];if(!d||!db)return;const g=G();
  if(!ok){const nd={...d,st:'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);render();return}
+ if(d.kind==='cls'){const p=g.bank.find(x=>x.id===d.pid);const nd={...d,st:p?'ok':'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);if(!p){render();return}
+  setCls(g,p,d.cls);UI.pulse=`[data-k="p-${p.id}"] .hc`;save();toast(`${p.name} : classe ${d.cls}, ${p.lives} cœurs`+(g.t&&g.t.players.some(x=>x.id===p.id)?'. Le tournoi en cours ne change pas.':''));return}
  let pid=d.pid&&g.bank.some(p=>p.id===d.pid)?d.pid:null;
  if(!pid)pid=g.bank.find(p=>nrm(p.name)===nrm(d.name))?.id||null;
  if(!pid){pid=uid();g.bank.push({id:pid,name:d.name,lives:+g.set.defLives||3,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
- const pb=g.bank.find(p=>p.id===pid);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
- const nd={...d,st:'ok',pid,name:pb.name};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
+ const pb=g.bank.find(p=>p.id===pid),c=UI.iCls?.[rid]??d.cls;if(c)setCls(g,pb,c);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
+ const nd={...d,st:'ok',pid,name:pb.name,cls:pb.cls||''};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(pb.cls?' (classe '+pb.cls+')':'')+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
 function inscUnlink(pid){if(!db)return;for(const d of Object.values(INSC))if(d.pid===pid&&d.st==='ok'){const nd={...d,st:'no'};INSC[d.id]=nd;db.doc('insc/'+d.id).set(nd)}render()}
 function meWatch(){if(!isGuest())return;const id=ME(),t=G()?.t;if(!id||!t){meLast=null;return}const pp=t.players.find(p=>p.id===id);if(!pp){meLast=null;return}
  const mt=t.matches.find(m=>m.a===id||m.b===id),now={r:t.round,l:pp.lives,out:pp.out};
  if(meLast){if(now.out&&!meLast.out){toast('Tu es éliminé');navigator.vibrate?.([80,60,80])}else if(now.l<meLast.l){toast('Tu as perdu un cœur');navigator.vibrate?.(80)}
   if(now.r!==meLast.r&&!now.out){if(mt){toast('Ronde '+t.round+' : tu joues contre '+P(mt.a===id?mt.b:mt.a).name);navigator.vibrate?.(40)}else if(t.bye===id)toast('Ronde '+t.round+' : tu es libre')}}
  meLast=now}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-me],[data-iacc],[data-iref],[data-unlink]');if(!b)return;e.stopPropagation();e.preventDefault();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data-mepick],[data-mecls],[data-clsreq],[data-reqcls],#reqGo,[data-iacc],[data-iref],[data-unlink]');if(!b)return;e.stopPropagation();e.preventDefault();
  if(b.dataset.who!==undefined){const o=popOpen;closeMenu();setTimeout(whoSheet,o?350:0)}
- else if(b.dataset.me){const p=G().bank.find(x=>x.id===b.dataset.me);if(p)sendReg(p.name,p.id)}
+ else if(b.dataset.mepick){UI.mePick=UI.mePick===b.dataset.mepick?null:b.dataset.mepick;if(UI.mePick){$('#meN').value='';if(b.dataset.cls)UI.meCls=b.dataset.cls}whoSync()}
+ else if(b.dataset.mecls){UI.meCls=UI.meCls===b.dataset.mecls?'':b.dataset.mecls;whoSync()}
+ else if(b.dataset.clsreq!==undefined)clsReqSheet();
+ else if(b.dataset.reqcls){UI.reqCls=b.dataset.reqcls;for(const x of $$('[data-reqcls]'))x.classList.toggle('on',x.dataset.reqcls===UI.reqCls);const p=G().bank.find(x=>x.id===ME());$('#reqGo').disabled=!UI.reqCls||UI.reqCls===p?.cls}
+ else if(b.id==='reqGo'){const p=G().bank.find(x=>x.id===ME());if(p&&UI.reqCls)sendReg(p.name,p.id,UI.reqCls,'cls')}
  else if(b.dataset.iacc)inscDecide(b.dataset.iacc,true);
  else if(b.dataset.iref)inscDecide(b.dataset.iref,false);
  else if(b.dataset.unlink)inscUnlink(b.dataset.unlink)},true);
-document.addEventListener('submit',e=>{if(e.target.id!=='meF')return;e.preventDefault();e.stopPropagation();const n=$('#meN').value.trim();if(n)sendReg(n,null)},true);
+document.addEventListener('submit',e=>{if(e.target.id!=='meF')return;e.preventDefault();e.stopPropagation();const n=$('#meN').value.trim(),p=UI.mePick&&G().bank.find(x=>x.id===UI.mePick);if(p)sendReg(p.name,p.id,UI.meCls);else if(n)sendReg(n,null,UI.meCls)},true);
+document.addEventListener('input',e=>{if(e.target.id==='meN'){if(e.target.value.trim())UI.mePick=null;whoSync()}},true);
+document.addEventListener('change',e=>{const s=e.target.closest('[data-icls]');if(!s)return;e.stopPropagation();(UI.iCls=UI.iCls||{})[s.dataset.icls]=s.value;s.classList.toggle('on',!!s.value)},true);
 
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
