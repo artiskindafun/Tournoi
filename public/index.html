@@ -190,6 +190,10 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 .tag[data-unlink]{background:none;border:0;font-family:inherit;cursor:pointer}
 .mecard{border:.5px solid rgb(216 189 106/.5)}
 .mecard .who{font-size:30px}
+.chip .hearts{margin-left:8px}
+.chip:has(.hearts){display:inline-flex;align-items:center}
+#clsL,.icls{display:grid!important;gap:8px}#clsL .chip,.icls .chip{justify-content:space-between;width:100%}
+.chip .hearts{white-space:nowrap;flex-wrap:nowrap;display:inline-flex}
 .insc{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line,rgb(255 255 255/.1))}
 .insc:first-of-type{border-top:0}
 .insc .row{gap:8px;flex-wrap:nowrap;justify-content:flex-end}
@@ -1043,7 +1047,8 @@ function ME(){const d=meDoc();return d&&d.st==='ok'?d.pid:null}
 function isGuest(){return!!(window.TAUTH&&window.TAUTH.role()==='guest')}
 function linked(){return new Set(Object.values(INSC).filter(d=>d.st==='ok'&&d.pid&&d.kind!=='cls').map(d=>d.pid))}
 function pendingInsc(){return Object.values(INSC).filter(d=>d.st==='wait').sort((a,b)=>a.ts-b.ts)}
-const clsChips=(sel,attr)=>{const c=G().set.classes;return ['A','B','C'].map(k=>`<button type="button" class="chip ${sel===k?'on':''}" data-${attr}="${k}">Classe ${k} · ${c[k]} ${+c[k]>1?'cœurs':'cœur'}</button>`).join('')};
+const HTS=n=>`<span class="hearts" role="img" aria-label="${n} cœurs">${('<i>'+HRT+'</i>').repeat(Math.min(+n||0,8))}</span>`;
+const clsChips=(sel,attr)=>{const c=G().set.classes;return ['A','B','C'].map(k=>`<button type="button" class="chip ${sel===k?'on':''}" data-${attr}="${k}"><span>Classe ${k}</span>${HTS(c[k])}</button>`).join('')};
 function whoSheet(){const g=G(),taken=linked(),mine=ME();UI.mePick=null;UI.meCls='';
  sheet(`<div class="d" style="font-size:30px">C’est qui?</div><p class="sub" style="margin-top:8px">Choisis ton nom et ta classe. Le host va accepter ton inscription.</p>
  ${g.bank.length?`<div id="whoL">${g.bank.map(p=>`<button type="button" class="chip" data-mepick="${p.id}" data-cls="${p.cls||''}" ${taken.has(p.id)&&p.id!==mine?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:''}
@@ -1065,12 +1070,12 @@ function meCard(){if(!isGuest())return'';const d=meDoc();
  if(t&&pp){if(pp.out)line='Éliminé. Merci d’avoir joué!';else{const mt=t.matches.find(m=>m.a===d.pid||m.b===d.pid);if(mt){const o=P(mt.a===d.pid?mt.b:mt.a);line=mt.w?(mt.w===d.pid?'Tu as gagné ton match contre '+esc(o.name)+'.':'Tu as perdu ton match contre '+esc(o.name)+'.'):'Ton match : contre <b style="color:var(--ink)">'+esc(o.name)+'</b>'}else if(t.bye===d.pid)line='Libre cette ronde.'}}
  else if(t)line='Pas dans le tournoi en cours.';else line=g.reg[d.pid]!=null?'Inscrit pour ce soir.':'Pas encore inscrit pour ce soir.';
  const cr=Object.values(INSC).find(x=>x.kind==='cls'&&x.pid===d.pid&&x.st==='wait');
- return `<section class="card mecard"><span class="lbl">Toi${pb&&pb.cls?' · Classe '+pb.cls:''}</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:8px">${hc(pp.lives)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p>${cr?`<p class="sub" style="margin-top:6px">Demande de classe ${cr.cls} en attente.</p>`:pb?`<div class="row" style="margin-top:12px"><button class="b sm" data-clsreq>Changer de classe</button></div>`:''}</section>`}
+ return `<section class="card mecard"><span class="lbl">Toi${pb&&pb.cls?' · Classe '+pb.cls:''}</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:10px">${dots(pp)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p>${cr?`<p class="sub" style="margin-top:6px">Demande de classe ${cr.cls} en attente.</p>`:pb?`<div class="row" style="margin-top:12px"><button class="b sm" data-clsreq>Changer de classe</button></div>`:''}</section>`}
 function inscCard(){if(RO)return'';const L=pendingInsc();if(!L.length)return'';const g=G();
  return `<section class="card mecard"><h2 class="d">Inscriptions</h2><p class="sub">Des joueurs demandent à entrer depuis leur téléphone.</p>${L.map(d=>{const ex=d.pid?g.bank.find(p=>p.id===d.pid):g.bank.find(p=>nrm(p.name)===nrm(d.name));
   const cs=UI.iCls?.[d.id]??d.cls,cl=g.set.classes;
-  if(d.kind==='cls')return `<div class="insc"><span><span class="nm">${esc(ex?ex.name:d.name)}</span><br><span class="sub" style="font-size:.85em">Demande la classe ${d.cls} (${cl[d.cls]} cœurs)${ex&&ex.cls?', actuellement '+ex.cls:''}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`;
-  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span><br><select class="cls ${cs?'on':''}" data-icls="${d.id}" aria-label="Classe de ${esc(d.name)}" style="margin-top:6px"><option value="" ${!cs?'selected':''}>${ex&&ex.cls&&!d.cls?'Garder classe '+ex.cls:'Sans classe'}</option>${['A','B','C'].map(c=>`<option value="${c}" ${cs===c?'selected':''}>Classe ${c} · ${cl[c]} cœurs</option>`).join('')}</select></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
+  if(d.kind==='cls')return `<div class="insc"><span><span class="nm">${esc(ex?ex.name:d.name)}</span><br><span class="sub" style="font-size:.85em">Demande la classe ${d.cls} ${HTS(cl[d.cls])}${ex&&ex.cls?' · actuellement '+ex.cls:''}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`;
+  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span></span><div class="chips icls" style="margin:4px 0 0">${['A','B','C'].map(c=>`<button type="button" class="chip ${cs===c?'on':''}" data-icls="${d.id}" data-c="${c}"><span>Classe ${c}</span>${HTS(cl[c])}</button>`).join('')}</div><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
 function setCls(g,p,c){p.cls=c;p.lives=+g.set.classes[c];if(!g.t&&g.reg[p.id]!=null)g.reg[p.id]=p.lives}
 function inscDecide(rid,ok){const d=INSC[rid];if(!d||!db)return;const g=G();
  if(!ok){const nd={...d,st:'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);render();return}
@@ -1099,7 +1104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-who],[data
  else if(b.dataset.unlink)inscUnlink(b.dataset.unlink)},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='meF')return;e.preventDefault();e.stopPropagation();const n=$('#meN').value.trim(),p=UI.mePick&&G().bank.find(x=>x.id===UI.mePick);if(p)sendReg(p.name,p.id,UI.meCls);else if(n)sendReg(n,null,UI.meCls)},true);
 document.addEventListener('input',e=>{if(e.target.id==='meN'){if(e.target.value.trim())UI.mePick=null;whoSync()}},true);
-document.addEventListener('change',e=>{const s=e.target.closest('[data-icls]');if(!s)return;e.stopPropagation();(UI.iCls=UI.iCls||{})[s.dataset.icls]=s.value;s.classList.toggle('on',!!s.value)},true);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-icls]');if(!s)return;e.stopPropagation();const m=(UI.iCls=UI.iCls||{}),cur=m[s.dataset.icls]??INSC[s.dataset.icls]?.cls;m[s.dataset.icls]=cur===s.dataset.c?'':s.dataset.c;for(const x of $$(`[data-icls="${s.dataset.icls}"]`))x.classList.toggle('on',x.dataset.c===m[s.dataset.icls])},true);
 
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
