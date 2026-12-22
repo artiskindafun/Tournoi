@@ -177,7 +177,7 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 /* app de bureau */
 .dragbar{display:none}
 .desk .dragbar{display:block;position:fixed;top:0;left:0;right:0;height:38px;z-index:1;-webkit-app-region:drag;app-region:drag}
-.desk header{padding-top:46px}
+.desk header.wrap{padding-top:46px}
 .desk .cbar{-webkit-app-region:drag;app-region:drag;padding-top:14px;padding-left:84px}
 .desk button,.desk select,.desk input,.desk #pop{-webkit-app-region:no-drag;app-region:no-drag}
 
@@ -210,7 +210,10 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 .rc.host{background:var(--pri);color:var(--pri-ink)}.rc.host span{color:rgb(from var(--pri-ink) r g b/.7)}
 #scrim{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.42);opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.32,.72,0,1)}
 body.sheeted #scrim{opacity:1}
-header{padding:calc(20px + env(safe-area-inset-top)) 0 6px}
+header.wrap{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px}
+/* bande opaque sous l'heure et la caméra : rien ne passe dessous */
+.notch{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:30;background:var(--bgc);pointer-events:none}
+#pop{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pillb{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--mute);min-height:36px;padding:0 12px;border:0;border-radius:980px;background:var(--glass);box-shadow:inset 0 0 0 .5px var(--line);white-space:nowrap;cursor:pointer;transition:background-color .3s,color .3s,transform .35s var(--E)}
 .pillb:hover{background:rgb(var(--fg)/.1);color:var(--ink)}.pillb:active{transform:scale(.96)}
@@ -228,7 +231,7 @@ header h1{font-size:clamp(56px,15vw,104px);margin-top:22px;display:flex;align-it
 .cbar{position:fixed;top:0;left:0;right:0;z-index:25;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:16px;letter-spacing:-.02em;background:var(--barbg);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:0 .5px 0 var(--line);opacity:0;transform:translateY(-100%);transition:opacity .45s var(--E),transform .55s var(--E);pointer-events:none}
 body.compact .cbar{opacity:1;transform:none}
 .cbar small{font-weight:500;color:var(--mute);font-size:13px}
-nav{position:sticky;top:10px;z-index:20;margin:20px 0 6px;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:980px;background:var(--barbg);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.12),var(--shadow);transition:top .55s var(--E)}
+nav{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:20;margin:20px 0 6px;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:980px;background:var(--barbg);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.12),var(--shadow);transition:top .55s var(--E)}
 body.compact nav{top:calc(56px + env(safe-area-inset-top))}
 nav::-webkit-scrollbar{display:none}nav button{min-width:max-content;position:relative;z-index:1;border:0;background:none;min-height:44px;border-radius:980px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;transition:color .45s var(--E) .08s;padding:0 13px;white-space:nowrap}
 nav button[aria-selected=true]{color:var(--pri-ink)}
@@ -244,6 +247,7 @@ nav button .dot{position:absolute;top:8px;right:calc(50% - 16px);width:7px;heigh
 <div id="splash" aria-hidden="true"><div class="sp"><div class="sp-track"><span class="b3 sp-ball"><canvas data-ball="roll"></canvas></span></div><div class="d sp-t">Tournoi</div></div></div>
 <script>try{if(sessionStorage.getItem('tavsp')||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash==='#ecran')document.getElementById('splash').remove();else sessionStorage.setItem('tavsp','1')}catch(e){document.getElementById('splash')?.remove()}</script>
 <div class="dragbar" aria-hidden="true"></div>
+<div class="notch" aria-hidden="true"></div>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="cbar" aria-hidden="true"><span class="b3" style="--s:20px"><canvas data-ball="spin"></canvas></span>Tournoi <small id="cbarL"></small></div>
 <header class="wrap stage">
