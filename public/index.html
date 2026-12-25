@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tournoi</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tournoi">
-<meta name="theme-color" content="#0b2117">
-<meta name="claude:search" content="Gestionnaire de tournoi à vies pour un bar ou une ligue : banque de joueurs avec photos et classes, vies, tirage au sort à chaque ronde avec tables et chrono, rachats et retardataires, bourse, caisse comptant et virement, part de la salle, têtes mises à prix progressives, classement de saison, historique et statistiques. Interface vert golf et ivoire de style Apple avec balle de golf en 3D, mode clair et sombre, écran géant pour la télé et lien spectateur en lecture seule.">
+<meta name="theme-color" content="#04231a">
+<meta name="claude:search" content="Gestionnaire de tournoi à vies pour un bar ou une ligue : banque de joueurs avec photos et classes, vies, tirage au sort à chaque ronde avec tables et chrono, rachats et retardataires, bourse, caisse comptant et virement, part de la salle, têtes mises à prix progressives, classement de saison, historique et statistiques. Interface de snooker de style Apple, tapis vert et ivoire avec billes en 3D, mode clair et sombre, écran géant pour la télé et lien spectateur en lecture seule.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('tavth');if(t)document.documentElement.dataset.th=t;document.documentElement.dataset.fs=localStorage.getItem('tavfs')||'lg'}catch(e){document.documentElement.dataset.fs='lg'}</script>
 <style>
-:root{--fg:243 239 227;--bgc:#0b2117;--glow:#12331f;--gold:#d8bd6a;--pri:#f3efe3;--pri-ink:#0b2117;--barbg:rgb(9 30 20/.78);--sheet:rgb(13 38 26/.96);--sheetS:#10291c;--shadow:0 20px 60px rgb(0 0 0/.35);--aura:.28;--mow:rgb(255 255 255/.02);--ink:rgb(var(--fg));--mute:rgb(var(--fg)/.78);--line:rgb(var(--fg)/.1);--glass:rgb(var(--fg)/.05);--E:cubic-bezier(.22,1,.36,1);--S:cubic-bezier(.32,.72,0,1);color-scheme:dark}
-[data-th=light]{--fg:16 44 30;--bgc:#f2efe4;--glow:#fbf9f2;--gold:#94731c;--pri:#123a26;--pri-ink:#f6f3ea;--barbg:rgb(250 248 240/.82);--sheet:rgb(250 248 240/.97);--sheetS:#f8f6ee;--shadow:0 14px 40px rgb(20 50 30/.12);--aura:.2;--mow:rgb(20 80 40/.035);color-scheme:light}
+:root{--fg:244 240 229;--bgc:#04231a;--glow:#0d5239;--gold:#ecc65c;--pri:#f4f0e5;--pri-ink:#04231a;--barbg:rgb(5 42 31/.8);--sheet:rgb(6 48 35/.96);--sheetS:#083526;--shadow:0 20px 60px rgb(0 0 0/.35);--aura:.26;--lamp:rgb(255 246 220/.13);--ink:rgb(var(--fg));--mute:rgb(var(--fg)/.78);--line:rgb(var(--fg)/.1);--glass:rgb(var(--fg)/.05);--E:cubic-bezier(.22,1,.36,1);--S:cubic-bezier(.32,.72,0,1);color-scheme:dark}
+[data-th=light]{--fg:7 44 32;--bgc:#e9ede4;--glow:#fbfaf4;--gold:#85610d;--pri:#0b5a3e;--pri-ink:#f8f5ec;--barbg:rgb(249 249 243/.84);--sheet:rgb(249 249 243/.97);--sheetS:#f8f8f2;--shadow:0 14px 40px rgb(6 60 40/.12);--aura:.16;--lamp:rgb(255 255 255/.8);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 :root{--z:1}[data-fs=lg]{--z:1.14}[data-fs=xl]{--z:1.3}body{zoom:var(--z)}
 html{background:var(--bgc);min-height:100%}
@@ -83,11 +83,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <style>
 .aura{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .aura i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(110px);opacity:var(--aura);will-change:transform}
-.aura i:nth-child(1){background:#2f8a58;left:-20vmax;top:-24vmax;animation:au1 38s ease-in-out infinite alternate}
-.aura i:nth-child(2){background:#d8bd6a;right:-24vmax;top:20vmax;opacity:calc(var(--aura)*.3);animation:au2 46s ease-in-out infinite alternate}
-.aura i:nth-child(3){background:#4fa36d;left:10vmax;bottom:-34vmax;opacity:calc(var(--aura)*.45);animation:au3 52s ease-in-out infinite alternate}
+.aura i:nth-child(1){background:#1c9466;left:-20vmax;top:-24vmax;animation:au1 38s ease-in-out infinite alternate}
+.aura i:nth-child(2){background:#8a3a22;right:-24vmax;top:20vmax;opacity:calc(var(--aura)*.3);animation:au2 46s ease-in-out infinite alternate}
+.aura i:nth-child(3){background:#178a5e;left:10vmax;bottom:-34vmax;opacity:calc(var(--aura)*.45);animation:au3 52s ease-in-out infinite alternate}
 @keyframes au1{to{transform:translate(18vmax,12vmax) scale(1.15)}}@keyframes au2{to{transform:translate(-14vmax,16vmax) scale(.9)}}@keyframes au3{to{transform:translate(12vmax,-14vmax) scale(1.1)}}
-.aura::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 40% 35%,rgb(var(--fg)/.06) 0 2.2px,transparent 3px),radial-gradient(circle at 40% 35%,rgb(var(--fg)/.06) 0 2.2px,transparent 3px);background-size:22px 22px;background-position:0 0,11px 11px;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 20%,#000 20%,transparent 80%);mask:radial-gradient(ellipse 70% 60% at 50% 20%,#000 20%,transparent 80%)}
+.aura::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 .bar{position:relative}
 #pop{position:absolute;top:0;right:0;z-index:66;width:min(330px,100%);background:var(--sheetS);border-radius:22px;padding:16px;box-shadow:0 26px 70px rgb(0 0 0/.5),inset 0 0 0 .5px rgb(var(--fg)/.14);will-change:clip-path,opacity}
@@ -103,21 +103,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #pscrim.on{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#pop .pi{opacity:1;animation:none!important}}
 
-/* 2 · gazon tondu */
-.aura::before{content:"";position:absolute;inset:-30% -30% -60%;background:repeating-linear-gradient(115deg,var(--mow) 0 70px,transparent 70px 140px);animation:mow 90s linear infinite}
-@keyframes mow{to{background-position:309px 0}}
-/* 4 · tee */
-.tee{width:10px;height:15px;flex:none;fill:currentColor;color:rgb(var(--fg)/.35);transition:color .4s,filter .4s}
-.live.on .tee{color:var(--ink);animation:teeglow 2.8s ease-in-out infinite}
-.live.pend .tee{color:var(--gold);animation:none}
-@keyframes teeglow{0%,100%{filter:drop-shadow(0 0 0 rgb(92 192 127/0))}50%{filter:drop-shadow(0 0 5px rgb(92 192 127/.9))}}
-/* 1 · drapeau */
-.flag{position:absolute;left:219px;top:calc(50% - 58px);width:40px;height:70px;overflow:visible;transform-origin:2px 70px;animation:flagUp 1s cubic-bezier(.22,1,.36,1) 2.6s both}
-.flag line{stroke:rgb(var(--fg)/.85);stroke-width:2;stroke-linecap:round}
-.flag .cloth{fill:url(#fg2);transform-box:fill-box;transform-origin:0 50%;animation:wave 2.8s ease-in-out 3.3s infinite alternate}
-@keyframes flagUp{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
-@keyframes wave{0%{transform:skewY(-5deg) scaleX(.9)}50%{transform:skewY(2deg) scaleX(1)}100%{transform:skewY(6deg) scaleX(.94)}}
-/* 5 · carte de pointage */
+/* 2 · lampe au-dessus du tapis */
+.aura::before{content:"";position:absolute;left:-10%;right:-10%;top:-12vh;height:74vh;background:radial-gradient(closest-side,var(--lamp),transparent);animation:lampe 16s ease-in-out infinite alternate}
+@keyframes lampe{from{opacity:.7}to{opacity:1}}
+/* 4 · triangle */
+.rack{width:14px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;color:rgb(var(--fg)/.35);transition:color .4s,filter .4s}
+.live.on .rack{color:var(--ink);animation:rackglow 2.8s ease-in-out infinite}
+.live.pend .rack{color:var(--gold);animation:none}
+@keyframes rackglow{0%,100%{filter:drop-shadow(0 0 0 rgb(92 192 127/0))}50%{filter:drop-shadow(0 0 5px rgb(92 192 127/.9))}}
+/* 5 · feuille de pointage */
 .scwrap{overflow-x:auto;margin:8px -20px 0;padding:0 20px;scrollbar-width:none}.scwrap::-webkit-scrollbar{display:none}
 table.sc{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-numeric:tabular-nums}
 .sc th,.sc td{padding:10px 8px;text-align:center;border-bottom:.5px solid var(--line);white-space:nowrap}
@@ -127,7 +121,7 @@ table.sc{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-n
 .sc .gt{display:block;font-size:12px;color:var(--mute);margin-left:1.7em}.sc .gt.good{color:var(--gold)}
 .sc .tot{font-weight:700;font-size:17px}.sc .tot.e{color:var(--gold)}
 .sc-w{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold);font-size:12px;font-weight:700}
-.sc-l{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #e5675c;color:#e5675c;font-size:12px;font-weight:700}
+.sc-l{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e5675c;color:#e5675c;font-size:12px;font-weight:700}
 .sc-b{color:var(--mute)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px;align-items:center}.legend span{display:inline-flex;align-items:center;gap:6px}
 .legend .sc-w,.legend .sc-l{width:18px;height:18px;font-size:10px}
@@ -136,19 +130,19 @@ table.sc{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-n
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .sp{display:flex;flex-direction:column;align-items:center;gap:26px}
 .sp-track{position:relative;width:min(300px,72vw);height:56px}
-.sp-track::before{content:"";position:absolute;left:0;right:0;top:calc(50% + 24px);height:1px;background:linear-gradient(90deg,transparent,rgb(var(--fg)/.3),transparent)}
-.sp-ball{--s:48px;position:absolute;left:calc(50% - 24px);top:calc(50% - 24px);animation:spRoll 1.6s cubic-bezier(.22,1,.36,1) .15s both}
+.sp-track::before{content:"";position:absolute;left:0;right:0;top:calc(50% + 3px);height:1px;background:linear-gradient(90deg,transparent,rgb(var(--fg)/.3),transparent)}
+.sp-ball{--s:48px;position:absolute;left:calc(50% - 13px);top:calc(50% - 24px);animation:spRoll 1.6s cubic-bezier(.22,1,.36,1) .15s both}
 @keyframes spRoll{from{transform:translateX(-70vw)}to{transform:none}}
 .sp-t{font-size:clamp(56px,16vw,96px);animation:mrev 1.2s cubic-bezier(.22,1,.36,1) 1.15s both}
 
-/* icônes d'onglets : la balle raconte chaque onglet */
+/* icônes d'onglets : la bille raconte chaque onglet */
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:12px!important;padding:6px 12px!important}
 .ti{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ti *{transform-box:fill-box;transform-origin:center}
 .ti .bl{fill:currentColor;stroke:none}
-nav button[aria-selected=true] .ti .bl{fill:var(--gold)}
-[data-th=light] nav button[aria-selected=true] .ti .bl{fill:#c99a2e}
-/* Joueurs : le 2e joueur sort de derrière, la balle roule à ses pieds */
+nav button[aria-selected=true] .ti .bl{fill:#c4202f}
+[data-th=light] nav button[aria-selected=true] .ti .bl{fill:#ff6b70}
+/* Joueurs : le 2e joueur sort de derrière, la bille roule à ses pieds */
 nav button:hover [class~=p2],nav button.play [class~=p2]{animation:tiP2 .9s cubic-bezier(.22,1,.36,1)}
 nav button:hover [class~=p1],nav button.play [class~=p1]{animation:tiP1 .9s cubic-bezier(.22,1,.36,1)}
 nav button[data-t=joueurs]:hover .bl,nav button[data-t=joueurs].play .bl{animation:tiRollIn 1s cubic-bezier(.22,1,.36,1)}
@@ -158,24 +152,24 @@ nav button[data-t=joueurs]:hover .bl,nav button[data-t=joueurs].play .bl{animati
 /* Bourse : la pièce-balle se retourne et se pose sur la pile */
 nav button[data-t=bourse]:hover .coin,nav button[data-t=bourse].play .coin{animation:tiFlip 1s cubic-bezier(.45,0,.25,1)}
 @keyframes tiFlip{0%{transform:none}40%{transform:translateY(-3px) scaleX(.08)}60%{transform:translateY(-3px) scaleX(-1)}100%{transform:none}}
-/* En cours : le drapeau flotte, la balle roule dans la coupe */
-nav button[data-t=ronde]:hover .cloth,nav button[data-t=ronde].play .cloth{transform-origin:0 50%;animation:tiWave 1.2s ease-in-out}
-nav button[data-t=ronde]:hover .bl,nav button[data-t=ronde].play .bl{animation:tiPutt 1.3s cubic-bezier(.22,1,.36,1)}
-@keyframes tiWave{0%,100%{transform:none}30%{transform:skewY(-9deg) scaleX(.86)}65%{transform:skewY(6deg) scaleX(.95)}}
-@keyframes tiPutt{0%{transform:none;opacity:1}65%{transform:translateX(-10.6px);opacity:1}80%{transform:translate(-11px,1.4px) scale(.3);opacity:0}81%{transform:translateX(6px);opacity:0}100%{transform:none;opacity:1}}
-/* Résultats : le podium monte, la balle se pose sur la 1re marche */
+/* En cours : la queue recule, frappe, la bille part */
+nav button[data-t=ronde]:hover .cue,nav button[data-t=ronde].play .cue{animation:tiCue 1.5s cubic-bezier(.45,0,.25,1)}
+nav button[data-t=ronde]:hover .bl,nav button[data-t=ronde].play .bl{animation:tiShot 1.5s cubic-bezier(.22,1,.36,1)}
+@keyframes tiCue{0%{transform:none}32%{transform:translate(-2.6px,2.6px)}46%{transform:translate(1.1px,-1.1px)}100%{transform:none}}
+@keyframes tiShot{0%,44%{transform:none;opacity:1}70%{transform:translate(5px,-5px);opacity:0}71%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+/* Résultats : le podium monte, la bille se pose sur la 1re marche */
 nav button[data-t=classement]:hover :is(.k1,.k2,.k3),nav button[data-t=classement].play :is(.k1,.k2,.k3){transform-origin:50% 100%;animation:tiGrow .8s cubic-bezier(.22,1,.36,1) both}
 nav button[data-t=classement]:hover .k1,nav button[data-t=classement].play .k1{animation-delay:.12s}
 nav button[data-t=classement]:hover .k3,nav button[data-t=classement].play .k3{animation-delay:.22s}
 nav button[data-t=classement]:hover .bl,nav button[data-t=classement].play .bl{animation:tiDrop .9s cubic-bezier(.22,1,.36,1) .35s both}
 @keyframes tiGrow{from{transform:scaleY(.15)}to{transform:none}}
 @keyframes tiDrop{from{transform:translateY(-7px);opacity:0}to{transform:none;opacity:1}}
-/* Saison : la trajectoire se trace, la balle vole jusqu'au drapeau */
+/* Saison : la bille touche la bande et file dans la poche */
 .ti .arc{stroke-dasharray:1.4 2.4}
 nav button[data-t=saison]:hover .arc,nav button[data-t=saison].play .arc{animation:tiArc 1.3s cubic-bezier(.45,0,.25,1)}
 nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation:tiFly 1.3s cubic-bezier(.45,0,.25,1)}
 @keyframes tiArc{from{stroke-dashoffset:24;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
-@keyframes tiFly{0%{transform:translate(-17px,4px);opacity:1}20%{transform:translate(-14.7px,-1.5px)}40%{transform:translate(-11.2px,-4.75px)}60%{transform:translate(-7.2px,-5.65px)}80%{transform:translate(-3.3px,-4.1px);opacity:1}100%{transform:none;opacity:0}}
+@keyframes tiFly{0%{transform:none;opacity:1}42%{transform:translate(6px,-8px);opacity:1}80%{transform:translate(12.4px,.2px);opacity:1}88%{transform:translate(12.6px,.4px) scale(.3);opacity:0}89%{transform:none;opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.ti *{animation:none!important}}
 /* app de bureau */
 .dragbar{display:none}
@@ -188,10 +182,10 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 #role{position:fixed;inset:0;z-index:150;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bgc) 60%) var(--bgc);animation:fin .7s var(--E) both}
 #role.out{opacity:0;transform:scale(1.02);transition:opacity .6s var(--E),transform .7s var(--E);pointer-events:none}
 .rl{width:min(440px,100%);display:grid;gap:14px;margin:auto}
-.mb.me{box-shadow:inset 0 0 0 2px var(--gold)}.mb.me.lose{box-shadow:inset 0 0 0 2px rgb(216 189 106/.45)}
+.mb.me{box-shadow:inset 0 0 0 2px var(--gold)}.mb.me.lose{box-shadow:inset 0 0 0 2px rgb(236 198 92/.45)}
 .pl.me .nm{color:var(--gold)}
 .tag[data-unlink]{background:none;border:0;font-family:inherit;cursor:pointer}
-.mecard{border:.5px solid rgb(216 189 106/.5)}
+.mecard{border:.5px solid rgb(236 198 92/.5)}
 .mecard .who{font-size:30px}
 .chip .hearts{margin-left:8px}
 .chip:has(.hearts){display:inline-flex;align-items:center}
@@ -250,28 +244,28 @@ nav button .dot{position:absolute;top:8px;right:calc(50% - 16px);width:7px;heigh
 .xf>.x2{opacity:0;filter:blur(4px);transform:scale(.6)}
 .xf.on>.x1{opacity:0;filter:blur(4px);transform:scale(.6)}.xf.on>.x2{opacity:1;filter:none;transform:none}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#ff9ec0"/><stop offset=".5" stop-color="#ef5f7a"/><stop offset="1" stop-color="#c8202f"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;1 1" dur="3.2s" repeatCount="indefinite"/></linearGradient><linearGradient id="fg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8202f"/><stop offset="1" stop-color="#ef5f7a"/></linearGradient></defs></svg>
-<div id="splash" aria-hidden="true"><div class="sp"><div class="sp-track"><span class="b3 sp-ball"><canvas data-ball="roll"></canvas></span></div><div class="d sp-t">Tournoi</div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#ff9ec0"/><stop offset=".5" stop-color="#ef5f7a"/><stop offset="1" stop-color="#c8202f"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;1 1" dur="3.2s" repeatCount="indefinite"/></linearGradient></defs></svg>
+<div id="splash" aria-hidden="true"><div class="sp"><div class="sp-track"><span class="b3 sp-ball"><canvas data-ball="rouge"></canvas></span></div><div class="d sp-t">Tournoi</div></div></div>
 <script>try{if(sessionStorage.getItem('tavsp')||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash==='#ecran')document.getElementById('splash').remove();else sessionStorage.setItem('tavsp','1')}catch(e){document.getElementById('splash')?.remove()}</script>
 <div class="dragbar" aria-hidden="true"></div>
 <div class="notch" aria-hidden="true"></div>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="cbar" aria-hidden="true"><span class="b3" style="--s:20px"><canvas data-ball="spin"></canvas></span>Tournoi <small id="cbarL"></small></div>
+<div class="cbar" aria-hidden="true"><span class="b3" style="--s:20px"><canvas data-ball="rouge"></canvas></span>Tournoi <small id="cbarL"></small></div>
 <header class="wrap stage">
 <div class="bar"><select class="pillb ed" id="league" aria-label="Ligue"></select><span class="pillb" id="leagueRO" hidden></span>
-<span class="pillb live" id="sync" title="État de la synchronisation"><svg class="tee" viewBox="0 0 12 18" aria-hidden="true"><path d="M.5 1.2C.5.6 1 .2 1.6.3c1.4.3 2.9.5 4.4.5s3-.2 4.4-.5c.6-.1 1.1.3 1.1.9 0 .5-.3.9-.8 1.1L7.4 3.6 6.9 17a.9.9 0 0 1-1.8 0L4.6 3.6 1.3 2.3C.8 2.1.5 1.7.5 1.2z"/></svg><span id="syncT">Connexion</span></span>
+<span class="pillb live" id="sync" title="État de la synchronisation"><svg class="rack" viewBox="0 0 16 15" aria-hidden="true"><path d="M7 1.7 1.3 11.9a1.2 1.2 0 0 0 1 1.8h11.4a1.2 1.2 0 0 0 1-1.8L9 1.7a1.2 1.2 0 0 0-2 0z"/><circle cx="8" cy="9.2" r="1.7" fill="currentColor" stroke="none"/></svg><span id="syncT">Connexion</span></span>
 <div id="pop" role="dialog" aria-label="Menu" hidden></div><button class="pillb" id="menuB" style="margin-left:auto" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
 </div><span class="rot" id="roTag" hidden>Lecture seule</span>
-<h1 class="d" id="bigT">Tournoi<span class="b3 rollb" aria-hidden="true"><canvas data-ball="roll"></canvas></span></h1>
+<h1 class="d" id="bigT">Tournoi<span class="b3 rollb" aria-hidden="true"><canvas data-ball="rouge"></canvas></span></h1>
 </header>
 <div class="wrap stage" style="position:sticky;top:0;z-index:20"><nav id="tabs" role="tablist"><i class="npill" id="npill" aria-hidden="true"></i>
-<button data-t="joueurs" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><g class="p2"><circle cx="16.2" cy="8.6" r="2.5"/><path d="M13 19c.4-2.9 1.6-4.4 3.2-4.4s2.8 1.5 3.2 4.4"/></g><g class="p1"><circle cx="9" cy="8" r="3"/><path d="M4.4 19.6c.5-3.6 2.2-5.6 4.6-5.6s4.1 2 4.6 5.6"/></g><circle class="bl" cx="20.6" cy="19.4" r="1.35"/></svg><span>Joueurs</span></button><button data-t="bourse" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 18.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 15.6v3M19 15.6v3"/><g class="coin"><circle cx="12" cy="8.2" r="4.6"/><circle class="bl" cx="12" cy="8.2" r="1.35"/></g></svg><span>Bourse</span></button><button data-t="ronde" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V3.8"/><path class="cloth" d="M8.4 4.2l8.6 2.9-8.6 2.9"/><ellipse cx="8" cy="20.2" rx="4.2" ry="1.3"/><circle class="bl" cx="19" cy="19.6" r="1.35"/></svg><span>En cours</span></button><button data-t="classement" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.6h18"/><rect class="k2" x="4" y="13.2" width="5" height="7.4" rx="1.2"/><rect class="k1" x="9.5" y="9.4" width="5" height="11.2" rx="1.2"/><rect class="k3" x="15" y="15.4" width="5" height="5.2" rx="1.2"/><circle class="bl" cx="12" cy="6.6" r="1.35"/></svg><span>Résultats</span></button><button data-t="saison" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 19C6 8 16 6 20.5 15"/><path d="M2.4 20.6h4.2"/><path d="M20.5 20.6V11.4l2.6 1.1-2.6 1.1"/><circle class="bl" cx="20.5" cy="15" r="1.35" style="opacity:0"/></svg><span>Saison</span></button>
+<button data-t="joueurs" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><g class="p2"><circle cx="16.2" cy="8.6" r="2.5"/><path d="M13 19c.4-2.9 1.6-4.4 3.2-4.4s2.8 1.5 3.2 4.4"/></g><g class="p1"><circle cx="9" cy="8" r="3"/><path d="M4.4 19.6c.5-3.6 2.2-5.6 4.6-5.6s4.1 2 4.6 5.6"/></g><circle class="bl" cx="20.6" cy="19.4" r="1.35"/></svg><span>Joueurs</span></button><button data-t="bourse" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 18.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 15.6v3M19 15.6v3"/><g class="coin"><circle cx="12" cy="8.2" r="4.6"/><circle class="bl" cx="12" cy="8.2" r="1.35"/></g></svg><span>Bourse</span></button><button data-t="ronde" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path class="cue" d="M3.2 20.8 12.6 11.4"/><circle class="bl" cx="16.4" cy="7.6" r="2.7"/></svg><span>En cours</span></button><button data-t="classement" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.6h18"/><rect class="k2" x="4" y="13.2" width="5" height="7.4" rx="1.2"/><rect class="k1" x="9.5" y="9.4" width="5" height="11.2" rx="1.2"/><rect class="k3" x="15" y="15.4" width="5" height="5.2" rx="1.2"/><circle class="bl" cx="12" cy="6.6" r="1.35"/></svg><span>Résultats</span></button><button data-t="saison" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.8"/><path class="arc" d="M6 15.6 12 7.6l6.6 8.4"/><circle class="bl" cx="6" cy="15.6" r="1.5"/></svg><span>Saison</span></button>
 </nav></div>
 
 <style>
 .card{position:relative;background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);border-radius:22px;padding:20px;margin:14px 0;box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.1),var(--shadow)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .6s var(--E);background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgb(var(--fg)/.045),transparent 45%)}
-.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .6s var(--E);background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgb(216 189 106/.55),rgb(var(--fg)/.08) 45%,transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .6s var(--E);background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgb(236 198 92/.55),rgb(var(--fg)/.08) 45%,transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .card:hover::after,.card:hover::before,.card.lit::after,.card.lit::before{opacity:1}
 .card h2{font-size:clamp(26px,5.5vw,34px);margin-bottom:6px}
 .sub{color:var(--mute);font-size:15px;margin:0 0 14px}
@@ -302,7 +296,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 .srow:first-child{border-top:0}
 .sact{position:absolute;right:0;top:0;bottom:0;display:flex}
 .sact button{border:0;width:75px;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
-.sact .s1{background:#3b6f52}.sact .s2{background:#9a4b3c}
+.sact .s1{background:#1f7a57}.sact .s2{background:#9a4b3c}
 .front{position:relative;touch-action:pan-y;will-change:transform}
 .sact{opacity:0;transition:opacity .25s}.srow.reveal .sact{opacity:1}
 .front.anim{transition:transform .5s var(--E)}
@@ -325,9 +319,9 @@ label input,label select{font-weight:500;color:var(--ink)}
 .lv b{min-width:28px;text-align:center;font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}
 .cls{width:auto;min-width:0;min-height:0;padding:0 30px 0 12px;height:36px;margin-top:6px;border-radius:10px;font-size:15px!important;font-weight:600;-webkit-appearance:none;appearance:none;background:rgb(var(--fg)/.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 7px center/13px;box-shadow:none;border:0;border-radius:10px;background:rgb(var(--fg)/.06);font-weight:600;font-size:15px;cursor:pointer;color:var(--mute);transition:background-color .3s,color .3s}
 .cls.on{background-color:rgb(var(--fg)/.16);color:var(--ink)}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:980px;box-shadow:inset 0 0 0 .5px rgb(216 189 106/.6);margin-left:8px;vertical-align:2px;color:var(--gold);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:980px;box-shadow:inset 0 0 0 .5px rgb(236 198 92/.6);margin-left:8px;vertical-align:2px;color:var(--gold);white-space:nowrap}
 .tag.pop{animation:bpop .6s var(--E) both}
-.tag.warn{box-shadow:none;background:rgb(216 189 106/.16)}
+.tag.warn{box-shadow:none;background:rgb(236 198 92/.16)}
 .dots,.hearts{display:inline-flex;gap:3px;flex-wrap:wrap;align-items:center;vertical-align:middle}
 .hearts{color:#e5675c}.hearts i{display:block;width:19px;height:19px}.hearts svg,.hc svg{width:100%;height:100%;fill:url(#hg);display:block}.hearts i.lost{animation:lost 1.4s var(--E) forwards}.hearts b{font-size:13px;font-weight:700;margin-left:3px}
 .hc{display:inline-flex;align-items:center;gap:5px;color:#e5675c;min-width:46px;justify-content:center}.hc>span{width:24px;height:24px;display:block}.hc b{color:var(--ink);font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -349,14 +343,14 @@ label input,label select{font-weight:500;color:var(--ink)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:15px;font-weight:500;color:var(--ink)}
 .sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;padding:0;border-radius:980px;background:rgb(var(--fg)/.16);position:relative;cursor:pointer;transition:background-color .4s var(--E);flex:none;box-shadow:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25);transition:transform .45s var(--E)}
-.sw:checked{background:#3f9a63}.sw:checked::after{transform:translateX(20px)}
+.sw:checked{background:#1f9a69}.sw:checked::after{transform:translateX(20px)}
 .stack{display:flex;cursor:pointer;padding:4px 0;border:0;background:none}
 .stack .av{width:34px;height:34px;margin-left:-12px;box-shadow:0 0 0 2px var(--bgc);transition:margin .55s var(--E),transform .55s var(--E)}
 .stack .av:first-child{margin-left:0}
 .stack.fan .av{margin-left:4px}.stack.fan .av:first-child{margin-left:0}
 .stack .more{font-size:12px}
 .pulse{animation:pulse .8s var(--E)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(216 189 106/.55)}100%{box-shadow:0 0 0 14px rgb(216 189 106/0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(236 198 92/.55)}100%{box-shadow:0 0 0 14px rgb(236 198 92/0)}}
 .acc{border-top:.5px solid var(--line);margin-top:6px}
 .acc>button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;min-height:56px;padding:0;cursor:pointer;font-size:17px;font-weight:650;letter-spacing:-.02em;color:var(--ink)}
 .acc>button svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;transition:transform .5s var(--E)}
@@ -388,7 +382,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 .mb .nm{font-weight:650;letter-spacing:-.02em;font-size:19px;line-height:1.15}
 .mb.win{background:var(--pri);color:var(--pri-ink)}.mb.win .dots i{background:var(--pri-ink)}.mb.win .tag{color:var(--pri-ink);box-shadow:inset 0 0 0 .5px rgb(0 0 0/.4)}
 .mb.lose{opacity:.38}
-.mb.lift{transform:scale(1.05);box-shadow:0 24px 50px rgb(0 0 0/.45),inset 0 0 0 1px rgb(216 189 106/.7);z-index:30;transition:box-shadow .3s var(--E),transform .3s var(--E)}
+.mb.lift{transform:scale(1.05);box-shadow:0 24px 50px rgb(0 0 0/.45),inset 0 0 0 1px rgb(236 198 92/.7);z-index:30;transition:box-shadow .3s var(--E),transform .3s var(--E)}
 .mb.drop{box-shadow:inset 0 0 0 2px var(--gold)}
 .final .mb{min-height:130px}.final .mb .nm{font-size:26px}
 .vs{align-self:center;font-weight:500;font-size:14px;color:var(--mute)}
@@ -418,7 +412,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 </style>
 
 <style>
-/* balle de golf 3D */
+/* billes de snooker 3D */
 .b3{--s:26px;position:relative;display:inline-block;vertical-align:middle;width:var(--s);height:var(--s);flex:none}
 .b3 canvas{position:relative;z-index:1;display:block;width:100%;height:100%}
 .b3::after{content:"";position:absolute;left:12%;right:12%;bottom:-14%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.5),transparent);filter:blur(1.5px)}
@@ -451,14 +445,18 @@ header h1 .b3{--s:.78em;margin-left:.16em;margin-bottom:.06em}
 .puttbar .b3{--s:16px;position:absolute;left:0;top:0;opacity:0}
 #view.enter .puttbar .b3{animation:across 1.9s var(--E) .15s both}
 @keyframes across{0%{left:0;opacity:0}12%{opacity:1}82%{opacity:1}100%{left:calc(100% - 16px);opacity:0}}
-.green{position:relative;width:260px;height:44px;margin:0 auto 14px}
-.green::before{content:"";position:absolute;left:0;right:40px;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--fg)/.25))}
-.cup{position:absolute;left:204px;top:50%;width:34px;height:11px;margin-top:6px;border-radius:50%;background:#030c07;box-shadow:inset 0 3px 5px rgb(0 0 0/.9),0 0 0 1px rgb(var(--fg)/.18)}
-.putt{position:absolute;left:0;top:calc(50% - 13px);opacity:0;animation:putt 2.8s .2s both}
-@keyframes putt{0%{transform:translateX(0);opacity:0;animation-timing-function:cubic-bezier(.22,1,.36,1)}8%{opacity:1}76%{transform:translateX(208px);opacity:1;animation-timing-function:cubic-bezier(.55,0,.8,.3)}100%{transform:translate(208px,11px) scale(.45);opacity:0}}
+.pot{position:relative;width:260px;height:44px;margin:0 auto 14px}
+.pocket{position:absolute;left:216px;top:4px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 62%,#000 40%,#020e0a);box-shadow:inset 0 4px 7px rgb(0 0 0/.9),0 0 0 1.5px rgb(var(--fg)/.2)}
+.pot .b3{position:absolute;left:0;top:9px}
+.pot .wh{animation:potW 3s .2s both}.pot .bk{animation:potB 3s .2s both}
+.cue{transform-box:fill-box}
+.pot .cue{position:absolute;right:210px;top:19.5px;width:88px;height:5px;clip-path:polygon(0 0,100% 28%,100% 72%,0 100%);background:linear-gradient(90deg,transparent,#6b2f1c 22%,#6b2f1c 38%,#d9b27c 41%,#ead0a0 95%,#f7f1e2 95.5% 98%,#3f7fb5 98%);animation:potC 3s .2s both}
+@keyframes potC{0%{transform:translateX(-14px);opacity:0}12%{opacity:1}24%{transform:translateX(-22px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}34%{transform:translateX(4px);opacity:1;animation-timing-function:cubic-bezier(.22,1,.36,1)}60%,100%{transform:translateX(-10px);opacity:0}}
+@keyframes potW{0%{transform:translateX(54px);opacity:0}10%,34%{transform:translateX(54px);opacity:1;animation-timing-function:cubic-bezier(.2,.5,.6,1)}48%{transform:translateX(110px);animation-timing-function:cubic-bezier(.22,1,.36,1)}66%,100%{transform:translateX(118px);opacity:1}}
+@keyframes potB{0%{transform:translateX(136px);opacity:0}10%,48%{transform:translateX(136px);opacity:1;animation-timing-function:cubic-bezier(.2,.5,.5,1)}80%{transform:translateX(217px);opacity:1;animation-timing-function:cubic-bezier(.4,0,.7,.4)}100%{transform:translateX(221px) scale(.55);opacity:0}}
 .late{animation:mrev 1.2s var(--E) 2.4s both}
-.tvgreen{transform:scale(1.8);transform-origin:center;margin:30px auto 50px}
-@media (prefers-reduced-motion:reduce){.putt{opacity:0}}
+.tvpot{transform:scale(1.8);transform-origin:center;margin:30px auto 50px}
+@media (prefers-reduced-motion:reduce){.pot .wh{transform:translateX(118px)}.pot .bk,.pot .cue{opacity:0}}
 /* barre d'action */
 #abar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bgc) 72%,transparent);pointer-events:none}
 #abar .b.w:disabled{opacity:1;background:color-mix(in srgb,var(--pri) 16%,var(--bgc));color:color-mix(in srgb,var(--pri) 62%,var(--bgc))}
@@ -711,11 +709,11 @@ const clockOver=()=>{const t=G().t;return t&&+G().set.roundMin>0&&(t.tRun?t.tEnd
 const PAUSE='<svg class="x1" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="x2" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>';
 function vRonde(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div class="d" style="font-size:40px">Aucun tournoi en cours</div><p class="sub" style="margin-top:8px">C'est ici qu'on met le tournoi à jour pendant la soirée. Inscris les joueurs dans Joueurs, puis lance le tournoi avec le bouton en bas.</p></section>`;
  const alive=t.players.filter(p=>!p.out);
- if(isOver())return `<section class="card end"><div class="green" aria-hidden="true"><svg class="flag" viewBox="0 0 40 70" aria-hidden="true"><line x1="2" y1="3" x2="2" y2="70"/><path class="cloth" d="M3 4 L36 12 L3 21 Z"/></svg><span class="cup"></span><span class="b3 putt"><canvas data-ball="roll"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente entre':'Champion'}</span><div class="d big late" style="margin-top:8px">${t.deal?alive.map(p=>esc(p.name)).join(' · '):esc(alive[0]?.name||'—')}</div></section>`;
+ if(isOver())return `<section class="card end"><div class="pot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente entre':'Champion'}</span><div class="d big late" style="margin-top:8px">${t.deal?alive.map(p=>esc(p.name)).join(' · '):esc(alive[0]?.name||'—')}</div></section>`;
  const fin=alive.length<=3,nT=+g.set.tables,canDrag=!RO&&!t.matches.some(m=>m.w);
  const me=ME(),btn=(m,id)=>{const p=P(id);return `<button class="mb ${id===me?'me':''} ${m.w?(m.w===id?'win':'lose'):''}" data-w="${t.matches.indexOf(m)}" data-id="${id}" ${canDrag?'data-drag':''}><span class="nm">${esc(p.name)}${primeTag(p)}</span>${dots(p)}</button>`};
  const title=alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round;
- return `<section class="card ${fin?'final':''}"><div class="puttbar" aria-hidden="true"><span class="b3"><canvas data-ball="roll"></canvas></span></div><div class="foot"><h2 class="d" data-dec="rt">${title}</h2>${+g.set.roundMin>0?`<span class="clk ${clockOver()?'over':''}">${clockTxt()}</span>`:`<span class="lbl">${alive.length} en vie</span>`}</div>
+ return `<section class="card ${fin?'final':''}"><div class="puttbar" aria-hidden="true"><span class="b3"><canvas data-ball="${alive.length===2?'noire':'rouge'}"></canvas></span></div><div class="foot"><h2 class="d" data-dec="rt">${title}</h2>${+g.set.roundMin>0?`<span class="clk ${clockOver()?'over':''}">${clockTxt()}</span>`:`<span class="lbl">${alive.length} en vie</span>`}</div>
  <p class="sub ed">Touche le gagnant : le perdant perd un cœur.${canDrag?' Appuie longtemps sur un joueur pour l’échanger avec un autre.':''}</p><p class="sub gonly">Les matchs de la ronde, mis à jour en direct par le host.</p>
  ${+g.set.roundMin>0?`<div class="row ed" style="margin-bottom:6px"><button id="tPause" class="b sm"><span class="xf ${t.tRun?'':'on'}" data-xf="pause" data-st="${t.tRun?0:1}">${PAUSE}</span>${t.tRun?'Pause':'Reprendre'}</button><button id="tPlus" class="b sm">+1 min</button></div>`:''}
  ${t.matches.map((m,i)=>`<div class="m">${nT>0?`<span class="lbl tb">${i<nT?'Table '+(i+1):'En attente d’une table'}</span>`:''}${btn(m,m.a)}<span class="vs">vs</span>${btn(m,m.b)}</div>`).join('')}
@@ -730,15 +728,15 @@ function recap(){const g=G(),t=g.t,r=results(),m=cash(),name=S.leagues.find(l=>l
  r.forEach(x=>{const tot=x.prize+x.bounty;if(tot>0||x.place<=3)L.push(`${x.place}. ${x.p.name}${tot?' · '+money(tot):''}${x.bounty?' (primes '+money(x.bounty)+')':''}`)});
  const pe=t.elims.filter(e=>e.amt>0&&e.by);if(pe.length){L.push('','Primes');pe.forEach(e=>L.push(`${P(e.by).name} a éliminé ${P(e.victim).name} · ${money(e.amt)}`))}
  return L.join('\n')}
-function vClass(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div class="d" style="font-size:40px">Rien encore</div><p class="sub" style="margin-top:8px">La carte de pointage s'affiche une fois le tournoi lancé. L'historique est dans Saison.</p></section>`;
+function vClass(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div class="d" style="font-size:40px">Rien encore</div><p class="sub" style="margin-top:8px">La feuille de pointage s'affiche une fois le tournoi lancé. L'historique est dans Saison.</p></section>`;
  const r=results(),over=isOver(),log=(t.log||[]).concat(t.matches.map(m=>({r:t.round,a:m.a,b:m.b,w:m.w})),t.bye?[{r:t.round,bye:t.bye}]:[]),rounds=[...new Set(log.map(x=>x.r))].sort((a,b)=>a-b);
  const cell=(id,rd)=>{const m=log.find(x=>x.r===rd&&(x.a===id||x.b===id));if(m){if(!m.w)return'<span class="sc-b">·</span>';return m.w===id?'<span class="sc-w">✓</span>':'<span class="sc-l">1</span>'}return log.some(x=>x.r===rd&&x.bye===id)?'<span class="sc-b">libre</span>':''};
- return `<section class="card"><h2 class="d">Carte de pointage</h2><p class="sub" style="margin:0">${over?'Tournoi terminé.':'Ronde '+t.round+' en cours.'} Glisse le tableau pour voir toutes les rondes.</p>
- <div class="scwrap"><table class="sc"><thead><tr><th class="stk">Joueur</th><th>Tot</th><th>Gains</th>${rounds.map(x=>`<th>R${x}</th>`).join('')}</tr></thead><tbody>
- ${r.map(x=>{const tot=x.prize+x.bounty,n=lostOf(x.p),gt=golfTerm(x.p,x.place,over);return `<tr class="${x.place<=effPayN()?'top':''}" data-k="r-${x.p.id}"><td class="stk"><span class="pos">${x.place}${x.tied?'=':''}</span><span class="nm" data-stat="${x.p.id}" style="${x.p.out?'color:var(--mute)':''}">${esc(x.p.name)}</span>${x.p.bv>0&&!x.p.out?'<span class="tag" style="margin-left:6px">Prime</span>':''}<small class="gt ${n===0?'good':''}">${gt}${x.p.out?' · éliminé R'+x.p.outRound:''}</small></td>
- <td class="tot ${n===0?'e':''}">${n?'+'+n:'E'}</td><td>${tot?money(tot):'—'}</td>${rounds.map(rd=>`<td>${cell(x.p.id,rd)}</td>`).join('')}</tr>`}).join('')}
+ return `<section class="card"><h2 class="d">Feuille de pointage</h2><p class="sub" style="margin:0">${over?'Tournoi terminé.':'Ronde '+t.round+' en cours.'} Glisse le tableau pour voir toutes les rondes.</p>
+ <div class="scwrap"><table class="sc"><thead><tr><th class="stk">Joueur</th><th>Perdues</th><th>Gains</th>${rounds.map(x=>`<th>R${x}</th>`).join('')}</tr></thead><tbody>
+ ${r.map(x=>{const tot=x.prize+x.bounty,n=lostOf(x.p),gt=frameTerm(x.p,x.place,over);return `<tr class="${x.place<=effPayN()?'top':''}" data-k="r-${x.p.id}"><td class="stk"><span class="pos">${x.place}${x.tied?'=':''}</span><span class="nm" data-stat="${x.p.id}" style="${x.p.out?'color:var(--mute)':''}">${esc(x.p.name)}</span>${x.p.bv>0&&!x.p.out?'<span class="tag" style="margin-left:6px">Prime</span>':''}<small class="gt ${n===0?'good':''}">${gt}${x.p.out?' · éliminé R'+x.p.outRound:''}</small></td>
+ <td class="tot ${n===0?'e':''}">${n}</td><td>${tot?money(tot):'—'}</td>${rounds.map(rd=>`<td>${cell(x.p.id,rd)}</td>`).join('')}</tr>`}).join('')}
  </tbody></table></div>
- <div class="legend"><span><i class="sc-w">✓</i>Match gagné (birdie)</span><span><i class="sc-l">1</i>Cœur perdu (bogey)</span><span><b style="color:var(--gold)">E</b> aucun cœur perdu</span></div></section>
+ <div class="legend"><span><i class="sc-w">✓</i>Frame gagnée</span><span><i class="sc-l">1</i>Frame perdue, un cœur en moins</span><span><b style="color:var(--gold)">0</b> aucune frame perdue</span></div></section>
  <section class="card"><h2 class="d">Éliminations</h2><ul class="log">
  ${t.elims.length?t.elims.slice().reverse().map(e=>`<li><span class="lbl">R${e.round}</span>&nbsp; <b>${esc(e.by?P(e.by)?.name:'Correction')}</b> a éliminé <b>${esc(P(e.victim)?.name)}</b>${e.amt>0&&e.by?`<span class="tag">Prime ${money(e.amt)}</span>`:''}</li>`).join(''):'<li class="sub">Personne encore.</li>'}</ul></section>`}
 function season(){const g=G(),from=g.set.seasonStart||'0000',pts=g.set.pts,T={};
@@ -780,7 +778,7 @@ function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name;
  const x='<button class="pillb tvx" id="tvOff">Quitter</button>';
  if(!t)return x+`<div class="tvh"><div><span class="lbl">${esc(name)}</span><div class="d">Inscriptions</div></div><div class="d">${regList().length}</div></div><div class="tvg">${regList().map(p=>`<div class="tvm"><div class="p"><span class="d" style="font-size:clamp(26px,3vw,46px)">${esc(p.name)}</span>${av(p)}</div></div>`).join('')}</div>`;
  const alive=t.players.filter(p=>!p.out);
- if(isOver())return x+`<div style="min-height:80vh;display:grid;place-items:center;text-align:center"><div><div class="green tvgreen" aria-hidden="true"><svg class="flag" viewBox="0 0 40 70" aria-hidden="true"><line x1="2" y1="3" x2="2" y2="70"/><path class="cloth" d="M3 4 L36 12 L3 21 Z"/></svg><span class="cup"></span><span class="b3 putt"><canvas data-ball="roll"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente':'Champion'} · ${esc(name)}</span><div class="d late" style="font-size:clamp(70px,13vw,220px);margin-top:12px">${t.deal?alive.map(p=>esc(p.name)).join('<br>'):esc(alive[0].name)}</div></div></div>`;
+ if(isOver())return x+`<div style="min-height:80vh;display:grid;place-items:center;text-align:center"><div><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente':'Champion'} · ${esc(name)}</span><div class="d late" style="font-size:clamp(70px,13vw,220px);margin-top:12px">${t.deal?alive.map(p=>esc(p.name)).join('<br>'):esc(alive[0].name)}</div></div></div>`;
  const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0);
  return x+`<div class="tvh"><div><span class="lbl">${esc(name)} · ${alive.length} en vie</span><div class="d" data-dec="tvt">${alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round}</div></div>${+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:''}</div>
  <div class="tvg">${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id);return `<div class="p ${m.w&&m.w!==id?'lose':''}"><span><span class="d">${esc(p.name)}</span><br>${dots(p)}</span>${p.bv>0?`<span class="tag">Prime ${money(p.bv)}</span>`:av(p)}</div>`}).join('')}</div>`).join('')}</div>
@@ -849,8 +847,8 @@ function loseLife(id,by){const t=G().t,s=G().set,p=P(id);p.lives--;p.lost=lostOf
   t.elims.push(e)}else if(!p.out)setTimeout(()=>toast(`${term(p.lost)} pour ${p.name}`),150)}
 function revive(id){const t=G().t,p=P(id);p.lost=Math.max(0,lostOf(p)-1);if(p.out){const i=t.elims.map(e=>e.victim).lastIndexOf(id);if(i>=0){const e=t.elims[i];if(e.by){const X=P(e.by);X.bw-=e.amt;X.bv-=e.carry}p.bv=e.bvOld;t.elims.splice(i,1)}p.out=false;p.outRound=null}p.lives++}
 const lostOf=p=>p.lost!=null?p.lost:Math.max(0,(p.start||0)-(p.lives||0));
-const term=n=>n===0?'Birdie':n===1?'Bogey':n===2?'Double bogey':n===3?'Triple bogey':n+' bogeys';
-function golfTerm(p,place,over){const n=lostOf(p);if(over&&place===1&&n===0)return'Eagle';return term(n)}
+const term=n=>n===0?'Aucune frame perdue':n===1?'1 frame perdue':n+' frames perdues';
+function frameTerm(p,place,over){const n=lostOf(p);if(over&&place===1&&n===0)return'Break maximum · 147';return term(n)}
 function finishTournament(keep){const g=G(),t=g.t;if(keep){const r=results(),m=cash();
   g.history.push({id:uid(),date:today(),n:t.players.length,purse:m.purse,results:r.map(x=>({id:x.p.id,name:x.p.name,place:x.place,gain:Math.round((x.prize+x.bounty)*100)/100,bounty:x.bounty})),elims:t.elims.map(e=>({by:e.by,v:e.victim,amt:e.amt}))});
   if(g.history.length>200)g.history.shift()}
@@ -1016,41 +1014,25 @@ readHash();themeUI();fsUI();render(true);
 window.claude?.hot?.snapshot?.(()=>({tab,draft:UI.draft}));
 window.claude?.hot?.ready?.(d=>{if(d?.draft)UI.draft=d.draft;if(d?.tab&&d.tab!==tab)tab=d.tab;render(true)});
 
-/* ---------- balle de golf 3D (rendu maison) ---------- */
-(()=>{BALLAPI={draw:(cv,M)=>{if(!built)build();draw(cv,M)},rot:(...a)=>rot(...a),mul:(a,b)=>mul(a,b)};const GW=96,GH=48,K=7,C=[],CAND=new Int16Array(GW*GH*K),DR=.1,CR=Math.cos(DR);let built=false;
- function build(){const N=336,ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*ga;C.push(Math.cos(a)*r,y,Math.sin(a)*r)}
-  const d=new Float32Array(N);
-  for(let v=0;v<GH;v++){const lat=Math.PI/2-(v+.5)/GH*Math.PI,cl=Math.cos(lat),sy=Math.sin(lat);
-   for(let u=0;u<GW;u++){const lon=(u+.5)/GW*2*Math.PI-Math.PI,x=cl*Math.cos(lon),z=cl*Math.sin(lon);
-    for(let k=0;k<N;k++)d[k]=x*C[k*3]+sy*C[k*3+1]+z*C[k*3+2];
-    const idx=[...d.keys()].sort((a,b)=>d[b]-d[a]).slice(0,K),o=(v*GW+u)*K;for(let k=0;k<K;k++)CAND[o+k]=idx[k]}}built=true}
- function rot(ax,ay,az,a){const l=Math.hypot(ax,ay,az);ax/=l;ay/=l;az/=l;const c=Math.cos(a),s=Math.sin(a),t=1-c;
-  return[t*ax*ax+c,t*ax*ay-s*az,t*ax*az+s*ay,t*ax*ay+s*az,t*ay*ay+c,t*ay*az-s*ax,t*ax*az-s*ay,t*ay*az+s*ax,t*az*az+c]}
- function mul(A,B){const R=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return R}
- const L=[-.45,.7,.56],Ll=Math.hypot(...L);L[0]/=Ll;L[1]/=Ll;L[2]/=Ll;const Hv=[L[0],L[1],L[2]+1],Hl=Math.hypot(...Hv);Hv[0]/=Hl;Hv[1]/=Hl;Hv[2]/=Hl;
- function draw(cv,M){const n=cv.width,ctx=cv.getContext('2d'),img=ctx.createImageData(n,n),D=img.data,R=n/2;
+/* ---------- billes de snooker 3D (rendu maison) : résine polie sous la lampe de la table ---------- */
+(()=>{const COL={rouge:[190,14,30],noire:[20,21,23],blanche:[246,239,219]};
+ const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+ function draw(cv,name,sh=0){const n=cv.width,ctx=cv.getContext('2d'),img=ctx.createImageData(n,n),D=img.data,R=n/2,B=COL[name]||COL.rouge,k=1/Math.hypot(.35+sh*.4,.8,.5),lx=-(.35+sh*.4)*k,ly=.8*k,lz=.5*k;
   for(let j=0;j<n;j++){const y=1-(j+.5)/R;for(let i=0;i<n;i++){const x=(i+.5)/R-1,r2=x*x+y*y;if(r2>1)continue;
    const z=Math.sqrt(1-r2),a=Math.min(1,(1-Math.sqrt(r2))*R*1.3);
-   const ox=M[0]*x+M[3]*y+M[6]*z,oy=M[1]*x+M[4]*y+M[7]*z,oz=M[2]*x+M[5]*y+M[8]*z;
-   let u=((Math.atan2(oz,ox)+Math.PI)/(2*Math.PI)*GW)|0,v=((Math.PI/2-Math.asin(Math.max(-1,Math.min(1,oy))))/Math.PI*GH)|0;if(u>=GW)u=GW-1;if(v>=GH)v=GH-1;
-   const o=(v*GW+u)*K;let best=-2,bi=0;for(let k=0;k<K;k++){const c=CAND[o+k]*3,dd=ox*C[c]+oy*C[c+1]+oz*C[c+2];if(dd>best){best=dd;bi=c}}
-   let px=0,py=0,pz=0,ao=1;
-   if(best>CR){const th=Math.acos(Math.min(1,best)),f=th/DR;let tx=C[bi]-ox*best,ty=C[bi+1]-oy*best,tz=C[bi+2]-oz*best;const tl=Math.hypot(tx,ty,tz)||1,s=.34*Math.sin(f*Math.PI/2)/tl;
-    tx*=s;ty*=s;tz*=s;px=M[0]*tx+M[1]*ty+M[2]*tz;py=M[3]*tx+M[4]*ty+M[5]*tz;pz=M[6]*tx+M[7]*ty+M[8]*tz;ao=.9+.1*f*f}
-   let nx=x+px,ny=y+py,nz=z+pz;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-   const dif=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),nh=Math.max(0,nx*Hv[0]+ny*Hv[1]+nz*Hv[2]);
-   const spec=Math.pow(nh,80)*.7+Math.pow(nh,10)*.09,amb=.42+.12*ny,rim=Math.pow(1-z,3),gr=Math.max(0,-ny)*.2;
-   const lum=(amb+dif*.68)*ao*(.8+.2*Math.pow(z,.4));
-   const q=(j*n+i)*4;D[q]=Math.min(255,248*lum+spec*255+rim*24+gr*30);D[q+1]=Math.min(255,245*lum+spec*255+rim*52+gr*80);D[q+2]=Math.min(255,236*lum+spec*248+rim*36+gr*45);D[q+3]=a*255}}
+   const dif=Math.max(0,x*lx+y*ly+z*lz),lum=.46+.12*y+dif*.6,fr=.045+.955*Math.pow(1-z,5);
+   const rx=2*x*z,ry=2*y*z,rz=2*z*z-1;let lamp=0,halo=0;
+   if(ry>.02){const px=rx/ry+.42+sh*.9,pz=rz/ry-.45;lamp=(1-sm(.5,.62,Math.abs(px)))*(1-sm(.24,.36,Math.abs(pz)));halo=Math.exp(-(px*px*1.1+pz*pz*1.8))}
+   const w=lamp*.82+halo*.13,up=Math.max(0,ry),dn=Math.max(0,-y),g=fr*.5*(1-up)+dn*dn*.13,sk=fr*up*.45,q=(j*n+i)*4;
+   D[q]=Math.min(255,B[0]*lum+w*255+g*30+sk*230);D[q+1]=Math.min(255,B[1]*lum+w*250+g*165+sk*235);D[q+2]=Math.min(255,B[2]*lum+w*238+g*112+sk*225);D[q+3]=a*255}}
   ctx.putImageData(img,0,0)}
- const st=new WeakMap(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,tilt=rot(1,0,0,.35);
- function frame(t){requestAnimationFrame(frame);const all=document.querySelectorAll('canvas[data-ball]');if(!all.length)return;if(!built)build();
-  const dpr=Math.min(3,devicePixelRatio||1);
-  for(const cv of all){const r=cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;
-   let s=st.get(cv);if(!s){s={x0:r.left+r.width/2,w0:r.width,a:-9};st.set(cv,s);cv.width=cv.height=Math.max(8,Math.round(r.width*dpr))}
-   let M;if(cv.dataset.ball==='spin'){const ang=reduce?.6:t/1000*.35;if(Math.abs(ang-s.a)<.01)continue;s.a=ang;M=mul(tilt,rot(.25,1,.12,ang))}
-   else{const ang=-((r.left+r.width/2)-s.x0)/(s.w0/2);if(Math.abs(ang-s.a)<.003)continue;s.a=ang;M=mul(rot(1,0,0,.3),rot(0,.18,1,ang))}
-   draw(cv,M)}}
+ BALLAPI={draw};
+ /* le reflet de la lampe glisse sur la bille quand elle se déplace */
+ const st=new WeakMap();
+ function frame(){requestAnimationFrame(frame);const dpr=Math.min(3,devicePixelRatio||1);
+  for(const cv of document.querySelectorAll('canvas[data-ball]')){const r=cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;
+   let s=st.get(cv);if(!s){s={a:-9};st.set(cv,s);cv.width=cv.height=Math.max(8,Math.round(cv.offsetWidth*(r.width/cv.offsetWidth||1)*dpr))}
+   const a=Math.max(-.6,Math.min(.6,(r.left+r.width/2)/innerWidth-.5));if(Math.abs(a-s.a)<.006)continue;s.a=a;draw(cv,cv.dataset.ball,a)}}
  requestAnimationFrame(frame)})();
 
 
@@ -1058,7 +1040,7 @@ window.claude?.hot?.ready?.(d=>{if(d?.draft)UI.draft=d.draft;if(d?.tab&&d.tab!==
 
 /* ---------- code QR du site (ouvre l'app; le code se tape toujours) ---------- */
 function qrSVG(text){try{const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
- return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" role="img" aria-label="Code QR pour ouvrir l’app" shape-rendering="crispEdges"><rect width="100%" height="100%" rx="2" fill="#f4efe2"/><path d="${d}" fill="#0b2117"/></svg>`}catch(e){return''}}
+ return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" role="img" aria-label="Code QR pour ouvrir l’app" shape-rendering="crispEdges"><rect width="100%" height="100%" rx="2" fill="#f4efe2"/><path d="${d}" fill="#04231a"/></svg>`}catch(e){return''}}
 function qrSheet(){sheet(`<div class="d" style="font-size:30px;text-align:center">Ouvrir l’app</div><p class="sub" style="text-align:center;margin-top:8px">Fais scanner ce code avec l’appareil photo. Chacun entre ensuite le code invité.</p><div class="qrbig">${qrSVG(SITE)}</div><p class="sub" style="text-align:center;font-size:.85em">${esc(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''))}</p><div class="row" style="justify-content:center;margin-top:12px"><button class="b w" data-close>Fermer</button></div>`)}
 
 /* ---------- inscriptions des joueurs ---------- */
@@ -1130,8 +1112,8 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-icls]');if
 
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
- d.innerHTML=`<div class="rl"><div class="d">Tournoi<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="spin"></canvas></span></div><p>Qui es-tu ce soir?</p>
- <button class="rc host" id="rHost"><svg viewBox="0 0 24 24"><path d="M8 20V3.8"/><path d="M8.4 4.2l8.6 2.9-8.6 2.9"/><ellipse cx="8" cy="20.2" rx="4.2" ry="1.3"/></svg><div><b>Host</b><span>Je gère le tournoi.</span></div></button>
+ d.innerHTML=`<div class="rl"><div class="d">Tournoi<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="rouge"></canvas></span></div><p>Qui es-tu ce soir?</p>
+ <button class="rc host" id="rHost"><svg viewBox="0 0 24 24"><path d="M10.7 4 2.6 17.8A1.5 1.5 0 0 0 3.9 20h16.2a1.5 1.5 0 0 0 1.3-2.2L13.3 4a1.5 1.5 0 0 0-2.6 0z"/><circle cx="12" cy="10.6" r="1.7"/><circle cx="9.7" cy="15.2" r="1.7"/><circle cx="14.3" cy="15.2" r="1.7"/></svg><div><b>Host</b><span>Je gère le tournoi.</span></div></button>
  <button class="rc" id="rGuest"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Invité</b><span>Je regarde le tournoi en direct.</span></div></button>
  <p class="rlnote">Un code à 4 chiffres est demandé dans les deux cas.</p><div class="rlqr">${qrSVG(SITE)}<span>Fais scanner ce code pour ouvrir l’app sur un autre téléphone.</span></div></div>`;
  document.body.append(d)}
@@ -1162,17 +1144,15 @@ if(window.TAUTH&&!window.TAUTH.role())roleScreen();
 /* ---------- app de bureau ---------- */
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  const sq=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
- sq(14,14,228,228,56);const g=x.createLinearGradient(0,14,0,242);g.addColorStop(0,'#21573a');g.addColorStop(1,'#0a1f15');x.fillStyle=g;x.fill();
- x.save();sq(14,14,228,228,56);x.clip();x.globalAlpha=.06;x.fillStyle='#fff';x.translate(128,128);x.rotate(-.45);for(let i=-6;i<6;i+=2)x.fillRect(i*34,-220,34,440);x.restore();
- x.save();x.filter='blur(7px)';x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.ellipse(128,196,52,11,0,0,Math.PI*2);x.fill();x.restore();
- if(BALLAPI){const b=document.createElement('canvas');b.width=b.height=136;BALLAPI.draw(b,BALLAPI.mul(BALLAPI.rot(1,0,0,.35),BALLAPI.rot(.25,1,.12,.7)));x.drawImage(b,60,52)}
- else{x.fillStyle='#f6f3ea';x.beginPath();x.arc(128,120,68,0,Math.PI*2);x.fill()}
+ sq(14,14,228,228,56);const g=x.createRadialGradient(128,70,10,128,110,190);g.addColorStop(0,'#1a8a5f');g.addColorStop(1,'#063a29');x.fillStyle=g;x.fill();
+ x.save();x.filter='blur(7px)';x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.ellipse(128,194,50,11,0,0,Math.PI*2);x.fill();x.restore();
+ const b=document.createElement('canvas');b.width=b.height=136;BALLAPI.draw(b,'rouge');x.drawImage(b,60,54);
  return c.toDataURL('image/png')}
 (async()=>{try{DESK=await window.claude?.use?.('desktop')}catch(e){DESK=null}
  INAPP=!!DESK?.window;if(!INAPP)return;
  document.body.classList.add('desk');
  setTimeout(()=>{try{DESK.app.dock.setIcon(drawIcon()).catch(()=>{})}catch(e){}},300);
- DESK.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:38,width:520,height:940,minWidth:400,minHeight:620,backgroundColor:'#0b2117'}).catch(()=>{});
+ DESK.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:38,width:520,height:940,minWidth:400,minHeight:620,backgroundColor:'#04231a'}).catch(()=>{});
  const tabItem=(t,l,n)=>({label:l,accelerator:'CmdOrCtrl+'+n,click:()=>goTab(t)});
  const fsItem=(k,l)=>({label:l,type:'radio',checked:(document.documentElement.dataset.fs||'lg')===k,click:()=>{document.documentElement.dataset.fs=k;try{localStorage.setItem('tavfs',k)}catch(x){}fsUI()}});
  const menu=[{role:'editMenu'},{label:'Tournoi',submenu:[tabItem('joueurs','Joueurs',1),tabItem('bourse','Bourse',2),tabItem('ronde','En cours',3),tabItem('classement','Résultats',4),tabItem('saison','Saison',5),{type:'separator'},{label:'Écran géant',accelerator:'CmdOrCtrl+Shift+E',click:()=>{TV=!TV;render()}},{label:'Taille du texte',submenu:[fsItem('md','Normal'),fsItem('lg','Grand'),fsItem('xl','Très grand')]}]}];
