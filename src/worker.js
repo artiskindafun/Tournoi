@@ -27,6 +27,21 @@ export class Room extends DurableObject {
     for (const row of this.ctx.storage.sql.exec("SELECT path, data FROM docs")) out[row.path] = JSON.parse(row.data);
     return out;
   }
+  getDoc(path) {
+    const r = [...this.ctx.storage.sql.exec("SELECT data FROM docs WHERE path = ?", path)][0];
+    return r ? JSON.parse(r.data) : null;
+  }
+  // Le joueur dans la banque de la ligue en cours, sinon null
+  inBank(pid) {
+    const s = this.getDoc("app/state");
+    return s?.L?.[s.cur]?.bank?.find((p) => p.id === pid) || null;
+  }
+  isLinked(pid) {
+    return [...this.ctx.storage.sql.exec("SELECT data FROM docs WHERE path LIKE 'insc/%'")].some((r) => {
+      const d = JSON.parse(r.data);
+      return d.st === "ok" && d.kind !== "cls" && d.pid === pid;
+    });
+  }
   getAuth(k) {
     const r = [...this.ctx.storage.sql.exec("SELECT v FROM auth WHERE k = ?", k)][0];
     return r ? JSON.parse(r.v) : null;
@@ -122,11 +137,26 @@ export class Room extends DurableObject {
       const cls = ["A", "B", "C"].includes(m.cls) ? m.cls : "";
       const kind = m.kind === "cls" ? "cls" : "join";
       if (kind === "cls" && (!pid || !cls)) return reply({ t: "register", ok: false });
-      const doc = { id: rid, name, pid, cls, kind, st: "wait", ts: Date.now() };
+      let doc = { id: rid, name, pid, cls, kind, st: "wait", ts: Date.now() };
+      // Déjà dans la banque et pas sur un autre téléphone : accepté tout de suite.
+      const known = kind === "join" && pid ? this.inBank(pid) : null;
+      if (known && !this.isLinked(pid)) doc = { ...doc, name: known.name, cls: known.cls || "", st: "ok", here: "in" };
       this.ctx.storage.sql.exec("INSERT INTO docs (path, data) VALUES (?, ?)", "insc/" + rid, JSON.stringify(doc));
       ws.serializeAttachment({ ...att, n: (att.n || 0) + 1 });
       this.broadcast(ws, { t: "doc", path: "insc/" + rid, data: doc });
       return reply({ t: "register", ok: true, rid, doc });
+    }
+    if (m.t === "here") {
+      // Un joueur déjà accepté dit s'il joue ce soir. L'app du host l'inscrit toute seule.
+      const att = ws.deserializeAttachment() || {};
+      if (!att.role || (att.h || 0) >= 40 || typeof m.rid !== "string" || !/^[\w\-]{1,40}$/.test(m.rid)) return reply({ t: "here", ok: false });
+      const cur = this.getDoc("insc/" + m.rid);
+      if (!cur || cur.st !== "ok" || !cur.pid || cur.kind === "cls" || !this.inBank(cur.pid)) return reply({ t: "here", ok: false });
+      const doc = { ...cur, here: m.on ? "in" : "out" };
+      this.ctx.storage.sql.exec("UPDATE docs SET data = ? WHERE path = ?", JSON.stringify(doc), "insc/" + m.rid);
+      ws.serializeAttachment({ ...att, h: (att.h || 0) + 1 });
+      this.broadcast(ws, { t: "doc", path: "insc/" + m.rid, data: doc });
+      return reply({ t: "here", ok: true, doc });
     }
     if (m.t === "leave") { ws.serializeAttachment({ role: null }); return reply({ t: "leave", ok: true }); }
 
