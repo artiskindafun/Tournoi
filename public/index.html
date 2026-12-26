@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tournoi</title>
-<link rel="manifest" href="manifest.webmanifest?v=2">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
-<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<title>DocNine</title>
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tournoi">
+<meta name="apple-mobile-web-app-title" content="DocNine">
 <meta name="theme-color" content="#04231a">
 <meta name="claude:search" content="Gestionnaire de tournoi à vies pour un bar ou une ligue : banque de joueurs avec photos et classes, vies, tirage au sort à chaque ronde avec tables et chrono, rachats et retardataires, bourse, caisse comptant et virement, part de la salle, têtes mises à prix progressives, classement de saison, historique et statistiques. Interface de snooker de style Apple, tapis vert et ivoire avec billes en 3D, mode clair et sombre, écran géant pour la télé et lien spectateur en lecture seule.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,8 +141,8 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 .ti{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ti *{transform-box:fill-box;transform-origin:center}
 .ti .bl{fill:currentColor;stroke:none}
-nav button[aria-selected=true] .ti .bl{fill:#c4202f}
-[data-th=light] nav button[aria-selected=true] .ti .bl{fill:#ff6b70}
+nav button[aria-selected=true] .ti .bl{fill:#d99a00}
+[data-th=light] nav button[aria-selected=true] .ti .bl{fill:#ffc93c}
 /* Joueurs : le 2e joueur sort de derrière, la bille roule à ses pieds */
 nav button:hover [class~=p2],nav button.play [class~=p2]{animation:tiP2 .9s cubic-bezier(.22,1,.36,1)}
 nav button:hover [class~=p1],nav button.play [class~=p1]{animation:tiP1 .9s cubic-bezier(.22,1,.36,1)}
@@ -246,18 +246,18 @@ nav button .dot{position:absolute;top:8px;right:calc(50% - 16px);width:7px;heigh
 .xf.on>.x1{opacity:0;filter:blur(4px);transform:scale(.6)}.xf.on>.x2{opacity:1;filter:none;transform:none}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#ff9ec0"/><stop offset=".5" stop-color="#ef5f7a"/><stop offset="1" stop-color="#c8202f"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 -1;1 1" dur="3.2s" repeatCount="indefinite"/></linearGradient></defs></svg>
-<div id="splash" aria-hidden="true"><div class="sp"><div class="sp-track"><span class="b3 sp-ball"><canvas data-ball="rouge"></canvas></span></div><div class="d sp-t">Tournoi</div></div></div>
+<div id="splash" aria-hidden="true"><div class="sp"><div class="sp-track"><span class="b3 sp-ball"><canvas data-ball="neuf"></canvas></span></div><div class="d sp-t">DocNine</div></div></div>
 <script>try{if(sessionStorage.getItem('tavsp')||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash==='#ecran')document.getElementById('splash').remove();else sessionStorage.setItem('tavsp','1')}catch(e){document.getElementById('splash')?.remove()}</script>
 <div class="dragbar" aria-hidden="true"></div>
 <div class="notch" aria-hidden="true"></div>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="cbar" aria-hidden="true"><span class="b3" style="--s:20px"><canvas data-ball="rouge"></canvas></span>Tournoi <small id="cbarL"></small></div>
+<div class="cbar" aria-hidden="true"><span class="b3" style="--s:20px"><canvas data-ball="neuf"></canvas></span>DocNine <small id="cbarL"></small></div>
 <header class="wrap stage">
 <div class="bar"><select class="pillb ed" id="league" aria-label="Ligue"></select><span class="pillb" id="leagueRO" hidden></span>
 <span class="pillb live" id="sync" title="État de la synchronisation"><svg class="rack" viewBox="0 0 16 15" aria-hidden="true"><path d="M7 1.7 1.3 11.9a1.2 1.2 0 0 0 1 1.8h11.4a1.2 1.2 0 0 0 1-1.8L9 1.7a1.2 1.2 0 0 0-2 0z"/><circle cx="8" cy="9.2" r="1.7" fill="currentColor" stroke="none"/></svg><span id="syncT">Connexion</span></span>
 <div id="pop" role="dialog" aria-label="Menu" hidden></div><button class="pillb" id="menuB" style="margin-left:auto" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
 </div><span class="rot" id="roTag" hidden>Lecture seule</span>
-<h1 class="d" id="bigT">Tournoi<span class="b3 rollb" aria-hidden="true"><canvas data-ball="rouge"></canvas></span></h1>
+<h1 class="d" id="bigT">DocNine<span class="b3 rollb" aria-hidden="true"><canvas data-ball="neuf"></canvas></span></h1>
 <button class="b w ed fsb" data-tvon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Plein écran</button>
 </header>
 <div class="wrap stage" style="position:sticky;top:0;z-index:20"><nav id="tabs" role="tablist"><i class="npill" id="npill" aria-hidden="true"></i>
@@ -377,7 +377,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
-.bb{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:var(--gold);color:var(--bgc);font-size:.72em;font-weight:800;line-height:1;margin-left:.5em;vertical-align:.12em;letter-spacing:0;flex:none}.bba{margin-left:5px;font-size:12px;font-weight:600;opacity:.8}.bnt{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.bnt .seg button{min-height:42px}.bn1{display:inline-flex;align-items:center;margin:0 14px 6px 0;color:var(--ink);font-weight:600}.bn1 .bb{margin:0 7px 0 0;vertical-align:0}
+.bb{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:var(--gold);color:var(--bgc);font-size:.72em;font-weight:800;line-height:1;margin-left:.5em;vertical-align:.12em;letter-spacing:0;flex:none}.bba{margin-left:5px;font-size:12px;font-weight:600;opacity:.8}.bgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-top:12px}.bgr .b{min-height:50px;padding:0;justify-content:center;font-size:20px}.bnt{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.bnt .seg button{min-height:42px}.bn1{display:inline-flex;align-items:center;margin:0 14px 6px 0;color:var(--ink);font-weight:600}.bn1 .bb{margin:0 7px 0 0;vertical-align:0}
 .hmod{border:0;background:none;padding:8px 0;margin:-4px 0 -8px;font-size:14px;font-weight:600;color:var(--gold);cursor:pointer;text-align:left}
 .stats>div{padding:14px 16px;border-radius:16px;background:rgb(var(--fg)/.035);box-shadow:inset 0 0 0 .5px var(--line)}
 @media(max-width:600px){.stats>div .num{font-size:22px;white-space:nowrap}}
@@ -659,7 +659,7 @@ function snap(){undo.push(JSON.stringify(S));if(undo.length>30)undo.shift()}
 const regList=()=>G().bank.filter(p=>G().reg[p.id]!=null);
 const entrants=()=>{const g=G();return g.t?g.t.players:regList().map(p=>({id:p.id,name:p.name,rebuys:0}))};
 const due=p=>+G().set.fee+(p.rebuys||0)*+G().set.rebuyFee;
-const effB=()=>{const s=G().set;return [2,3,4].includes(+s.bCount)?+s.bCount:2};
+const effB=()=>{const n=Math.round(+G().set.bCount);return n>=1?n:2};
 const effPayN=()=>{const s=G().set;if(s.payN)return s.payN;return entrants().length>=16?4:3};
 function cash(){const g=G(),s=g.set,es=entrants(),n=es.length,rb=es.reduce((a,p)=>a+(p.rebuys||0),0);
  const pot=n*s.fee+rb*s.rebuyFee,house=s.houseMode==='per'?n*s.house:+s.house;
@@ -740,10 +740,10 @@ function vJoueurs(){const LK=linked(),g=G(),reg=regList(),t=g.t,inT=id=>t&&t.pla
  <form id="addF" class="ed"><div class="row" style="flex-wrap:nowrap"><label class="fl" style="flex:1 1 0"><input id="addN" placeholder=" " autocomplete="off" value="${esc(UI.draft)}"><span>Nouveau joueur</span></label><button class="b" ${chk.k==='bad'||!UI.draft.trim()?'disabled':''}>Ajouter</button></div>
  <p class="msg ${chk.k}" id="addMsg">${esc(chk.m)}</p>${sg.length?`<div class="sugs">${sg.map(s=>`<button type="button" class="chip" data-sug="${s.id}">${esc(s.name)} <span style="opacity:.6;font-weight:500">· ${esc(s.from)}</span></button>`).join('')}</div>`:''}</form></section>
  ${t&&!canB(t)?'':`<section class="card ed"><h2 class="d">Bounty ${BB()}</h2><p class="sub">Tire au sort des têtes mises à prix parmi les ${t?'joueurs du tournoi':'inscrits'}. ${g.set.prog?'Celui qui leur enlève leur dernière vie touche '+g.set.progPct+' %, le reste s’ajoute à sa propre tête.':'Celui qui leur enlève leur dernière vie gagne le montant.'}</p>
- <div class="bnt"><div><p class="lbl" style="margin:0 0 6px">Nombre de têtes</p><div class="seg" style="display:flex">${[2,3,4].map(n=>`<button style="flex:1;justify-content:center" class="${effB()===n?'on':''}" data-bn="${n}">${n}</button>`).join('')}</div></div>
+ <div class="bnt"><label>Nombre de bounty<input id="bCount" type="number" min="1" step="1" inputmode="numeric" value="${+g.set.bCount<0?2:g.set.bCount||''}"></label>
  <label>Montant par tête ($)<input id="bAmt" type="number" min="0" step="1" inputmode="decimal" value="${g.set.bAmt}"></label></div>
  <div class="row" style="margin-top:14px"><button id="bDraw" class="b w" ${nP<2?'disabled':''}>${bl.length?'Refaire le tirage':'Tirer les bounty'}</button>${bl.length?'<button id="bClr" class="b">Enlever</button>':''}</div>
- <p class="sub" style="margin:12px 0 0">${nP<2?'Coche au moins 2 joueurs pour tirer.':bl.length?bl.map(p=>`<span class="bn1 ${UI.justDrew?'pop':''}">${BB()} ${esc(p.name)}</span>`).join(''):`${nP} joueurs dans le tirage.`}</p></section>`}
+ <p class="sub" style="margin:12px 0 0">${nP<2?'Coche au moins 2 joueurs pour tirer.':bl.length?bl.map(p=>`<span class="bn1 ${UI.justDrew?'pop':''}">${BB()} ${esc(p.name)}</span>`).join(''):`${nP} joueurs dans le tirage${effB()>nP?', donc '+nP+' bounty au maximum':''}.`}</p></section>`}
  <section class="card"><div class="foot"><div><span class="lbl">${t?'En jeu':'Inscrits'}</span><div class="cnt" data-odo="cnt">${t?t.players.length:reg.length}</div></div>${stack(t?t.players:reg)}</div>
  <p class="sub" style="margin:12px 0 0">Bourse estimée ${money(m.purse)} · inscription ${money(g.set.fee)}</p><p class="sub ed" style="margin:4px 0 0">La salle garde ${money(m.house)} <button class="hmod" data-house style="margin-left:6px">Modifier</button></p></section>`}
 
@@ -794,11 +794,11 @@ const clockOver=()=>{const t=G().t;return t&&+G().set.roundMin>0&&(t.tRun?t.tEnd
 const PAUSE='<svg class="x1" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="x2" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>';
 function vRonde(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div class="d" style="font-size:40px">Aucun tournoi en cours</div><p class="sub" style="margin-top:8px">C'est ici qu'on met le tournoi à jour pendant la soirée. Inscris les joueurs dans Joueurs, puis lance le tournoi avec le bouton en bas.</p></section>`;
  const alive=t.players.filter(p=>!p.out);
- if(isOver())return `<section class="card end"><div class="pot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente entre':'Champion'}</span><div class="d big late" style="margin-top:8px">${t.deal?alive.map(p=>esc(p.name)).join(' · '):esc(alive[0]?.name||'—')}</div></section>`;
+ if(isOver())return `<section class="card end"><div class="pot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="neuf"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente entre':'Champion'}</span><div class="d big late" style="margin-top:8px">${t.deal?alive.map(p=>esc(p.name)).join(' · '):esc(alive[0]?.name||'—')}</div></section>`;
  const fin=alive.length<=3,nT=+g.set.tables,canDrag=!RO&&!t.matches.some(m=>m.w);
  const me=ME(),btn=(m,id)=>{const p=P(id);return `<button class="mb ${id===me?'me':''} ${m.w?(m.w===id?'win':'lose'):''}" data-w="${t.matches.indexOf(m)}" data-id="${id}" ${canDrag?'data-drag':''}><span class="nm">${esc(p.name)}${primeTag(p)}</span>${dots(p)}${WK(m,id,!RO)}</button>`};
  const title=alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round;
- return `<section class="card ${fin?'final':''}"><div class="puttbar" aria-hidden="true"><span class="b3"><canvas data-ball="${alive.length===2?'noire':'rouge'}"></canvas></span></div><div class="foot"><h2 class="d" data-dec="rt">${title}</h2>${+g.set.roundMin>0?`<span class="clk ${clockOver()?'over':''}">${clockTxt()}</span>`:`<span class="lbl">${alive.length} en vie</span>`}</div>
+ return `<section class="card ${fin?'final':''}"><div class="puttbar" aria-hidden="true"><span class="b3"><canvas data-ball="neuf"></canvas></span></div><div class="foot"><h2 class="d" data-dec="rt">${title}</h2>${+g.set.roundMin>0?`<span class="clk ${clockOver()?'over':''}">${clockTxt()}</span>`:`<span class="lbl">${alive.length} en vie</span>`}</div>
  <p class="sub ed">Touche celui qui a gagné. Le perdant perd une vie tout seul. Tu t’es trompé? Touche l’autre.${canDrag?' Appuie longtemps sur un joueur pour l’échanger avec un autre.':''}</p><p class="sub gonly">Les matchs de la ronde, mis à jour en direct par le host.</p>
  ${+g.set.roundMin>0?`<div class="row ed" style="margin-bottom:6px"><button id="tPause" class="b sm"><span class="xf ${t.tRun?'':'on'}" data-xf="pause" data-st="${t.tRun?0:1}">${PAUSE}</span>${t.tRun?'Pause':'Reprendre'}</button><button id="tPlus" class="b sm">+1 min</button></div>`:''}
  ${t.matches.map((m,i)=>`<div class="m">${nT>0?`<span class="lbl tb">${i<nT?'Table '+(i+1):'En attente d’une table'}</span>`:''}${btn(m,m.a)}<span class="vs">vs</span>${btn(m,m.b)}</div>`).join('')}
@@ -864,7 +864,7 @@ function moreSheet(){const g=G(),t=g.t,a=t.players.filter(p=>!p.out);
 function tvBar(){if(isOver()&&!UI.rc)return `<div class="tvc">${RO?'':`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`}<button class="b w go" id="tvRc">Voir les résultats</button></div>`;
  if(RO)return isOver()?'<div class="tvc"><button class="b" id="tvRc">Revoir le champion</button></div>':'';const g=G(),t=g.t,un=`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`;
  if(!t){const n=regList().length,bn=g.bounties.filter(id=>g.reg[id]!=null).length;if(!g.bank.length)return'';
-  return `<div class="tvc">${lastIds().some(id=>g.reg[id]==null)?'<button class="b" id="sameB">Mêmes que la dernière fois</button>':''}<button class="b" id="${bn?'bClr':'bDraw'}" ${n<2?'disabled':''}>${bn?'Enlever les bounty':'Tirer '+effB()+' bounty'}</button><button class="b w ${n<2?'':'go'}" id="start" ${n<2?'disabled':''}>Commencer le tournoi</button></div>`}
+  return `<div class="tvc">${lastIds().some(id=>g.reg[id]==null)?'<button class="b" id="sameB">Mêmes que la dernière fois</button>':''}<button class="b" id="bAsk" ${n<2?'disabled':''}>${bn?'Bounty : '+bn:'Choisir les bounty'}</button><button class="b w ${n<2?'':'go'}" id="start" ${n<2?'disabled':''}>Commencer le tournoi</button></div>`}
  if(isOver())return `<div class="tvc">${un}<button class="b" id="tvRc">Revoir le champion</button><button class="b w go" id="endSave">Terminer et garder les résultats</button></div>`;
  const left=t.matches.filter(m=>!m.w).length;
  return `<div class="tvc">${un}${+g.set.roundMin>0?`<button class="b" id="tPause">${t.tRun?'Arrêter le temps':'Repartir le temps'}</button>`:''}<button class="b" id="more">Autres options</button><button class="b w ${left?'':'go'}" id="next" ${left?'disabled':''}>${left?`Encore ${left} match${left>1?'s':''}`:'Ronde suivante'}</button></div>`}
@@ -884,15 +884,20 @@ function fitRecap(){const c=$('#tv .rcg');if(!c)return;c.classList.add('m');if(i
   const ok=f=>{p.style.fontSize=f+'px';return p.scrollHeight<=p.clientHeight+1&&nm.every(e=>e.scrollWidth*.74<=e.clientWidth)&&[...p.querySelectorAll('.rcr,.rch,.rcb>div,.rcm>div')].every(e=>e.scrollWidth<=e.clientWidth+1||nm.some(n=>e.contains(n)&&n.scrollWidth>n.clientWidth))};
   for(let i=0;i<9;i++){const f=(lo+hi)/2;if(ok(f))lo=f;else hi=f}p.style.fontSize=lo+'px';nm.forEach(e=>{if(e.scrollWidth>e.clientWidth)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*e.clientWidth/e.scrollWidth*.985+'px'})}
  c.classList.remove('m')}
+/* on touche le nombre voulu et le tirage se fait tout de suite */
+function bountySheet(){const g=G(),n=regList().length,on=g.bounties.filter(id=>g.reg[id]!=null).length;
+ sheet(`<div class="d" style="font-size:30px">Combien de bounty?</div><p class="sub kbh" style="margin-top:8px">Touche un nombre. Le tirage au sort se fait tout de suite.</p><div class="bgr">${Array.from({length:n},(_,i)=>`<button class="b ${on===i+1?'w':''}" data-bn="${i+1}">${i+1}</button>`).join('')}</div>
+ <label style="display:block;margin-top:14px">Montant pour chaque bounty ($)<input id="bA" type="number" min="0" step="1" inputmode="decimal" value="${g.set.bAmt}" style="margin-top:6px"></label>
+ <div class="row" style="justify-content:flex-end;margin-top:14px">${on?'<button class="b" id="bClr">Enlever les bounty</button>':''}<button class="b" data-close>Fermer</button></div>`)}
 function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name,ED=!RO;
  const nm=(p,b)=>`<span class="tn d"><span class="tw">${esc(p.name)}${b||''}</span></span>`,foot=i=>`<div class="tvs"><span class="tvf"><span class="tw">${i||''}</span></span>${tvBar()}</div>`;
  const hd=(ti,say,clk)=>`<div class="tvh"><div class="d" data-dec="tvt">${ti}</div><span class="tvi">${say}</span>${clk||''}<button class="b" id="tvOff">Sortir</button></div>`;
  if(!t){const L=ED?g.bank:regList(),n=regList().length;
-  if(!L.length)return hd('Tournoi',ED?'La banque est vide. Touche Sortir et ajoute des joueurs.':'Le tournoi va commencer.')+'<div class="tvw"></div>'+foot();
+  if(!L.length)return hd('DocNine',ED?'La banque est vide. Touche Sortir et ajoute des joueurs.':'Le tournoi va commencer.')+'<div class="tvw"></div>'+foot();
   return hd(ED?'Qui joue?':'Inscriptions',ED?(n?`${n} choisi${n>1?'s':''}${n>1?'. Ensuite, touche « Commencer »':''}`:'Touche le nom de chaque joueur présent'):`${n} joueur${n>1?'s':''}`)+`<div class="tvg" data-rows="1" ${ED?'data-mk="1"':''}>${L.map(p=>{const on=g.reg[p.id]!=null,b=on&&g.bounties.includes(p.id)?BB(g.set.bAmt):'';return `<div class="tvm">${ED?`<button class="p tp ${on?'win':''}" data-reg="${p.id}" role="checkbox" aria-checked="${on}">${nm(p,b)}<span class="tck">${CHECK}</span></button>`:`<div class="p">${nm(p,b)}</div>`}</div>`}).join('')}</div>`+foot()}
  const alive=t.players.filter(p=>!p.out);
  if(!isOver())UI.rc=false;else if(UI.rc)return hd('Résultats',t.deal?'Entente entre les derniers joueurs':esc(alive[0]?.name||'')+' gagne le tournoi')+vRecap()+foot();
- if(isOver())return hd(t.deal?'Entente':'Champion',esc(name))+`<div class="tvw"><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><div class="tvn late">${alive.map(p=>nm(p)).join('')}</div></div>`+foot();
+ if(isOver())return hd(t.deal?'Entente':'Champion',esc(name))+`<div class="tvw"><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="neuf"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><div class="tvn late">${alive.map(p=>nm(p)).join('')}</div></div>`+foot();
  const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0),left=t.matches.some(m=>!m.w);
  return hd(alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round,ED?(left?'Touche le nom de celui qui a gagné':'C’est fini. Touche « Ronde suivante »'):`${alive.length} en vie`,+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:'')+`<div class="tvg" data-rows="2" ${nT>0?'data-tb="1"':''}>${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl tbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id),c=m.w?(m.w===id?'win':'lose'):'',b=`<span class="tl">${nm(p,primeTag(p))}${dots(p)}</span>${WK(m,id,ED)}`;return ED?`<button class="p tp ${c}" data-w="${i}" data-id="${id}" aria-pressed="${m.w===id}">${b}</button>`:`<div class="p ${c}">${b}</div>`}).join('')}</div>`).join('')}</div>`+foot((t.bye?`<span><i>Libre</i>${esc(P(t.bye).name)}</span>`:'')+(pr.length&&!ED?`<span><i>Bounty</i>${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(', ')}</span>`:''))}
 function fitTV(){const tv=$('#tv');if(!TV||tv.hidden)return;fitRecap();const w100=el=>{el.style.fontSize='100px';const w=el.firstElementChild.offsetWidth;el.style.fontSize='';return w||1};
@@ -992,7 +997,7 @@ const ICO={app:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16
 let popOpen=false;
 async function instUI(){const b=$('#instB');if(!b||!DESK?.install)return;let st='unavailable';try{st=await DESK.install.state()}catch(e){}
  if(st==='available'){b.dataset.st=st;$('#instL').textContent='Installer comme app (Mac / PC)';b.hidden=false}
- else if(st==='installed'&&DESK.install.open){b.dataset.st=st;$('#instL').textContent='Ouvrir l’app Tournoi';b.hidden=false}else b.hidden=true}
+ else if(st==='installed'&&DESK.install.open){b.dataset.st=st;$('#instL').textContent='Ouvrir l’app DocNine';b.hidden=false}else b.hidden=true}
 function classSheet(){const g=G(),c=g.set.classes,cnt=k=>g.bank.filter(p=>p.cls===k).length;
  sheet(`<div class="d" style="font-size:30px">Classes et cœurs</div><p class="sub" style="margin:6px 0 10px">Vies de départ. Les joueurs de la classe suivent tout de suite.</p>
  ${CLS.map(k=>`<div class="clr"><span><span class="nm" style="cursor:default">${cn(k)}</span><small class="lbl">${cnt(k)} joueur${cnt(k)>1?'s':''}</small></span><span class="lv"><button class="ic" data-clsadj="${k}" data-d="-1" aria-label="Un cœur de moins : ${cn(k)}">−</button>${hc(c[k])}<button class="ic" data-clsadj="${k}" data-d="1" aria-label="Un cœur de plus : ${cn(k)}">+</button></span></div>`).join('')}
@@ -1022,7 +1027,7 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.filt){UI.filt=d.filt;render();return}
  if(b.id==='menuB'){popOpen?closeMenu():openMenu();return}
  if(b.id==='popX'){closeMenu();return}
- if(b.id==='instB'&&DESK?.install){const pr=b.dataset.st==='installed'&&DESK.install.open?DESK.install.open():DESK.install.request();closeMenu();pr.then(r=>{if(r==='installed')toast('Installation de l’app Tournoi…');else if(r==='failed'||r==='unavailable')toast('Installation impossible ici')}).catch(()=>toast('Installation impossible ici'));return}
+ if(b.id==='instB'&&DESK?.install){const pr=b.dataset.st==='installed'&&DESK.install.open?DESK.install.open():DESK.install.request();closeMenu();pr.then(r=>{if(r==='installed')toast('Installation de l’app DocNine…');else if(r==='failed'||r==='unavailable')toast('Installation impossible ici')}).catch(()=>toast('Installation impossible ici'));return}
  if(b.id==='clsSet'){closeMenu();await new Promise(r=>setTimeout(r,250));classSheet();return}
  if(d.clsadj&&!RO){const g=G(),k=d.clsadj,s=g.set;s.classes[k]=Math.max(1,Math.min(20,+s.classes[k]+ +d.d));g.bank.forEach(p=>{if(p.cls===k){p.lives=s.classes[k];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}});save();classSheet();const el=$(`[data-clsadj="${k}"][data-d="${d.d}"]`)?.parentElement?.querySelector('.hc');if(el){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}return}
  if(d.fs){document.documentElement.dataset.fs=d.fs;try{localStorage.setItem('tavfs',d.fs)}catch(x){}for(const x of $$('#fsSeg button'))x.classList.toggle('on',x.dataset.fs===d.fs);fsUI();return}
@@ -1055,9 +1060,10 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.late){const p=g.bank.find(x=>x.id===d.late);snap();g.t.players.push({id:p.id,name:p.name,lives:p.lives,start:p.lives,bounty:false,bv:0,bw:0,out:false,outSeq:0,rebuys:0});save();toast(`${p.name} entre au prochain tirage`);return}
  if(d.pay){const was=g.pay[d.pay];if(was===d.m)delete g.pay[d.pay];else g.pay[d.pay]=d.m;UI.pulse=was===d.m?null:`[data-k="c-${d.pay}"] .seg`;save();return}
  if(d.rebuy){const p=P(d.rebuy);if(!await ask(`Rachat pour ${p.name} à ${money(g.set.rebuyFee)}?`,'Rachat'))return;snap();p.out=false;p.outRound=null;p.lives=+g.set.rebuyLives||p.start;p.rebuys=(p.rebuys||0)+1;if(g.pay[p.id])delete g.pay[p.id];UI.pulse=`[data-k="v-${p.id}"] .av`;save();toast(`${p.name} revient avec ${p.lives} vies`);return}
- if(d.bn){g.set.bCount=+d.bn;save();return}
- if(b.id==='bDraw'||b.id==='bClr'){const t=g.t;if(t&&!canB(t))return;if(t)snap();const ids=b.id==='bClr'?[]:(t?t.players:regList()).map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
-  g.bounties=ids.slice(0,effB());if(t)t.players.forEach(p=>{p.bounty=g.bounties.includes(p.id);p.bv=p.bounty?+g.set.bAmt:0});UI.justDrew=true;save();toast(g.bounties.length?g.bounties.length+' bounty tirés':'Bounty enlevés');return}
+ if(b.id==='bAsk'){bountySheet();return}
+ if(d.bn){g.set.bCount=+d.bn;g.set.bAmt=Math.max(0,+$('#bA').value||0);closeSheet()}
+ if(b.id==='bDraw'||b.id==='bClr'||d.bn){if(b.id==='bClr'&&dlg.open)closeSheet();const t=g.t;if(t&&!canB(t))return;if(t)snap();const ids=b.id==='bClr'?[]:(t?t.players:regList()).map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
+  g.bounties=ids.slice(0,effB());if(t)t.players.forEach(p=>{p.bounty=g.bounties.includes(p.id);p.bv=p.bounty?+g.set.bAmt:0});UI.justDrew=true;save();toast(g.bounties.length?g.bounties.length+' bounty tiré'+(g.bounties.length>1?'s':'')+(cash().house+cash().bounty>cash().pot?'. Attention : ça dépasse l’argent encaissé':''):'Bounty enlevés');return}
  if(b.id==='start'){snap();const ps=regList().map(p=>{const bo=g.bounties.includes(p.id);return{id:p.id,name:p.name,lives:g.reg[p.id],start:g.reg[p.id],bounty:bo,bv:bo?+g.set.bAmt:0,bw:0,out:false,outSeq:0,rebuys:0}});
   g.t={players:ps,round:0,matches:[],bye:null,lastBye:null,lastOpp:{},met:{},elims:[],seq:0,deal:false};undo=undo.slice(-1);prevLives={};draw();tab='ronde';save();render(true);announce();return}
  if(b.id==='discard'){if(await ask('C’était un test ou le tournoi est annulé? Il ne sera pas ajouté à la saison et les joueurs restent dans la ligue.','Ne pas enregistrer')){finishTournament(false);tab='joueurs';save();render(true);toast('Tournoi fermé sans enregistrer')}return}
@@ -1078,7 +1084,7 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='addF')return;e.preventDefault();if(RO)return;const g=G(),n=UI.draft.trim();if(!n||addCheck().k==='bad')return;
  const id=uid(),lv=+g.set.defLives||3;g.bank.push({id,name:n,lives:lv,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(!g.t)g.reg[id]=lv;UI.draft='';UI.pulse=`[data-k="p-${id}"] .av`;save();$('#addN')?.focus()});
-const NUMS=['fee','house','bAmt','defLives','rebuyFee','rebuyLives','roundMin','tables','progPct','ptsPart'];
+const NUMS=['fee','house','bAmt','bCount','defLives','rebuyFee','rebuyLives','roundMin','tables','progPct','ptsPart'];
 function setField(el){const g=G(),s=g.set;
  if(NUMS.includes(el.id)){s[el.id]=Math.max(0,+el.value||0);if(el.id==='bAmt'&&g.t&&canB(g.t))g.t.players.forEach(p=>{if(p.bounty)p.bv=s.bAmt});return true}
  if(el.dataset.pct!=null){(effPayN()==4?s.p4:s.p3)[+el.dataset.pct]=Math.max(0,+el.value||0);return true}
@@ -1141,30 +1147,38 @@ document.addEventListener('click',e=>{if(!e.target.closest('.srow'))closeSwipes(
 function readHash(){const h=location.hash.slice(1);SPEC=false;TV=h==='ecran'?true:TV}
 addEventListener('hashchange',()=>{readHash();render(true)});
 readHash();themeUI();fsUI();render(true);
-{const fit=()=>{const t=$('#bigT'),b=$('#bigT .b3');if(!t||!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect(),z=tr.width/(t.offsetWidth||1)||1,fs=parseFloat(getComputedStyle(t).fontSize)||80;const room=Math.max(0,Math.min(fs*2.2,(tr.right-br.right)/z-6));t.style.setProperty('--room',room+'px')};fit();addEventListener('resize',fit);document.fonts?.ready.then(fit);new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['data-fs']})}
+{const fit=()=>{const t=$('#bigT'),b=$('#bigT .b3');if(!t||!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect(),z=tr.width/(t.offsetWidth||1)||1,fs=parseFloat(getComputedStyle(t).fontSize)||80;const room=Math.max(0,Math.min(fs*2.2,(tr.right-br.right)/z-6));t.style.setProperty('--room',room+'px');const cv=b.querySelector('canvas');cv.dataset.k=room>fs*1.5?Math.PI*2*(cv.offsetWidth/2)/room:1};fit();addEventListener('resize',fit);document.fonts?.ready.then(fit);new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['data-fs']})}
 {const sp=$('#splash');if(sp){setTimeout(()=>sp.classList.add('out'),2700);setTimeout(()=>sp.remove(),3700)}}document.fonts?.ready.then(pill);
 window.claude?.hot?.snapshot?.(()=>({tab,draft:UI.draft}));
 window.claude?.hot?.ready?.(d=>{if(d?.draft)UI.draft=d.draft;if(d?.tab&&d.tab!==tab)tab=d.tab;render(true)});
 
-/* ---------- billes de snooker 3D (rendu maison) : résine polie sous la lampe de la table ---------- */
-(()=>{const COL={rouge:[190,14,30],noire:[20,21,23],blanche:[246,239,219]};
+/* ---------- bille 9 et bille blanche en 3D (rendu maison) : résine polie sous la lampe de la table ---------- */
+(()=>{const IV=[247,241,224],YE=[250,184,8],INK=[24,24,26],G=160;
  const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
- function draw(cv,name,sh=0){const n=cv.width,ctx=cv.getContext('2d'),img=ctx.createImageData(n,n),D=img.data,R=n/2,B=COL[name]||COL.rouge,k=1/Math.hypot(.35+sh*.4,.8,.5),lx=-(.35+sh*.4)*k,ly=.8*k,lz=.5*k;
+ /* le chiffre, dessiné une fois */
+ let gl=null;const glyph=()=>{if(gl)return gl;const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d',{willReadFrequently:true});x.font='800 '+G*.98+'px Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillText('9',G/2,G*.83);x.fillRect(G*.27,G*.91,G*.46,G*.07);const d=x.getImageData(0,0,G,G).data;gl=new Float32Array(G*G);for(let i=0;i<G*G;i++)gl[i]=d[i*4+3]/255;return gl};
+ const ca=Math.cos(.2),sa=Math.sin(.2),cb=Math.cos(-.2),sb=Math.sin(-.2);
+ function draw(cv,name,sh=0,th=0){const n=cv.width,ctx=cv.getContext('2d'),img=ctx.createImageData(n,n),D=img.data,R=n/2,neuf=name!=='blanche',T=neuf?glyph():null,e=1.1/R,DK=.47,k=1/Math.hypot(.35+sh*.4,.8,.5),lx=-(.35+sh*.4)*k,ly=.8*k,lz=.5*k,ct=Math.cos(th),st=Math.sin(th),C=[0,0,0];
   for(let j=0;j<n;j++){const y=1-(j+.5)/R;for(let i=0;i<n;i++){const x=(i+.5)/R-1,r2=x*x+y*y;if(r2>1)continue;
    const z=Math.sqrt(1-r2),a=Math.min(1,(1-Math.sqrt(r2))*R*1.3);
-   const dif=Math.max(0,x*lx+y*ly+z*lz),lum=.46+.12*y+dif*.6,fr=.045+.955*Math.pow(1-z,5);
+   C[0]=IV[0];C[1]=IV[1];C[2]=IV[2];
+   if(neuf){const u=x*ct-y*st,v=x*st+y*ct,py=v*ca-z*sa,pz0=v*sa+z*ca,px=u*cb-pz0*sb,pz=u*sb+pz0*cb;
+    const s=1-sm(.56-e,.56+e,Math.abs(py)),d=Math.hypot(px,py),w=pz>0?1-sm(DK-e,DK+e,d):0,m=s*(1-w);for(let q=0;q<3;q++)C[q]+=(YE[q]-C[q])*m;
+    if(w>0){const gx=(px/DK*.72+.5)*G,gy=(.5-py/DK*.72)*G;if(gx>1&&gy>1&&gx<G-2&&gy<G-2){const s=Math.max(1,Math.round(G/(R*DK*1.4)/2));let t=0,c=0;for(let b=-1;b<=1;b++)for(let o=-1;o<=1;o++){const X=gx+o*s*.7|0,Y=gy+b*s*.7|0;if(X>=0&&Y>=0&&X<G&&Y<G)t+=T[Y*G+X];c++}t=t/c*w;for(let q=0;q<3;q++)C[q]+=(INK[q]-C[q])*t}}}
+   const dif=Math.max(0,x*lx+y*ly+z*lz),lum=.5+.1*y+dif*.56,fr=.045+.955*Math.pow(1-z,5);
    const rx=2*x*z,ry=2*y*z,rz=2*z*z-1;let lamp=0,halo=0;
    if(ry>.02){const px=rx/ry+.42+sh*.9,pz=rz/ry-.45;lamp=(1-sm(.5,.62,Math.abs(px)))*(1-sm(.24,.36,Math.abs(pz)));halo=Math.exp(-(px*px*1.1+pz*pz*1.8))}
-   const w=lamp*.82+halo*.13,up=Math.max(0,ry),dn=Math.max(0,-y),g=fr*.5*(1-up)+dn*dn*.13,sk=fr*up*.45,q=(j*n+i)*4;
-   D[q]=Math.min(255,B[0]*lum+w*255+g*30+sk*230);D[q+1]=Math.min(255,B[1]*lum+w*250+g*165+sk*235);D[q+2]=Math.min(255,B[2]*lum+w*238+g*112+sk*225);D[q+3]=a*255}}
+   const w=lamp*.82+halo*.1,up=Math.max(0,ry),dn=Math.max(0,-y),g=fr*.5*(1-up)+dn*dn*.1,sk=fr*up*.4,q=(j*n+i)*4;
+   D[q]=Math.min(255,C[0]*lum+w*255+g*30+sk*230);D[q+1]=Math.min(255,C[1]*lum+w*250+g*165+sk*235);D[q+2]=Math.min(255,C[2]*lum+w*238+g*112+sk*225);D[q+3]=a*255}}
   ctx.putImageData(img,0,0)}
  BALLAPI={draw};
- /* le reflet de la lampe glisse sur la bille quand elle se déplace */
- const st=new WeakMap();
+ /* la bille tourne vraiment selon la distance parcourue, et le reflet de la lampe glisse dessus */
+ const st=new WeakMap(),tx=e=>{const t=getComputedStyle(e).transform;return t&&t!=='none'?new DOMMatrixReadOnly(t).m41:0};
  function frame(){requestAnimationFrame(frame);const dpr=Math.min(3,devicePixelRatio||1);
   for(const cv of document.querySelectorAll('canvas[data-ball]')){const r=cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;
-   let s=st.get(cv);if(!s){s={a:-9};st.set(cv,s);cv.width=cv.height=Math.max(8,Math.round(cv.offsetWidth*(r.width/cv.offsetWidth||1)*dpr))}
-   const a=Math.max(-.6,Math.min(.6,(r.left+r.width/2)/innerWidth-.5));if(Math.abs(a-s.a)<.006)continue;s.a=a;draw(cv,cv.dataset.ball,a)}}
+   let s=st.get(cv);if(!s){s={a:-9,t:-9};st.set(cv,s);cv.width=cv.height=Math.max(8,Math.min(420,Math.round(r.width*dpr)))}
+   const b=cv.parentElement,a=Math.max(-.6,Math.min(.6,(r.left+r.width/2)/innerWidth-.5)),d=tx(cv)+tx(b)+(b.closest('.puttbar')?b.offsetLeft:0)-(b.classList.contains('bk')?136:0),t=cv.dataset.ball==='neuf'?d/(cv.offsetWidth/2||1)*(+cv.dataset.k||1):0;
+   if(Math.abs(a-s.a)<.006&&Math.abs(t-s.t)<.012)continue;s.a=a;s.t=t;draw(cv,cv.dataset.ball,a,t)}}
  requestAnimationFrame(frame)})();
 
 
@@ -1255,7 +1269,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-icls]');if
 
 /* ---------- host / invité ---------- */
 function roleScreen(){if($('#role'))return;const d=document.createElement('div');d.id='role';
- d.innerHTML=`<div class="rl"><div class="d">Tournoi<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="rouge"></canvas></span></div><p>Qui es-tu ce soir?</p>
+ d.innerHTML=`<div class="rl"><div class="d">DocNine<span class="b3" style="--s:.62em;margin-bottom:.08em"><canvas data-ball="neuf"></canvas></span></div><p>Qui es-tu ce soir?</p>
  <button class="rc host" id="rHost"><svg viewBox="0 0 24 24"><path d="M10.7 4 2.6 17.8A1.5 1.5 0 0 0 3.9 20h16.2a1.5 1.5 0 0 0 1.3-2.2L13.3 4a1.5 1.5 0 0 0-2.6 0z"/><circle cx="12" cy="10.6" r="1.7"/><circle cx="9.7" cy="15.2" r="1.7"/><circle cx="14.3" cy="15.2" r="1.7"/></svg><div><b>Host</b><span>Je gère le tournoi.</span></div></button>
  <button class="rc" id="rGuest"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div><b>Invité</b><span>Je regarde le tournoi en direct.</span></div></button>
  <p class="rlnote">Un code à 4 chiffres est demandé dans les deux cas.</p><div class="rlqr">${qrSVG(SITE)}<span>Fais scanner ce code pour ouvrir l’app sur un autre téléphone.</span></div></div>`;
@@ -1293,7 +1307,7 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
  const sq=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
  sq(14,14,228,228,56);const g=x.createRadialGradient(128,70,10,128,110,190);g.addColorStop(0,'#1a8a5f');g.addColorStop(1,'#063a29');x.fillStyle=g;x.fill();
  x.save();x.filter='blur(7px)';x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.ellipse(128,194,50,11,0,0,Math.PI*2);x.fill();x.restore();
- const b=document.createElement('canvas');b.width=b.height=136;BALLAPI.draw(b,'rouge');x.drawImage(b,60,54);
+ const b=document.createElement('canvas');b.width=b.height=136;BALLAPI.draw(b,'neuf');x.drawImage(b,60,54);
  return c.toDataURL('image/png')}
 (async()=>{try{DESK=await window.claude?.use?.('desktop')}catch(e){DESK=null}
  INAPP=!!DESK?.window;if(!INAPP)return;
@@ -1302,7 +1316,7 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
  DESK.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:38,width:520,height:940,minWidth:400,minHeight:620,backgroundColor:'#04231a'}).catch(()=>{});
  const tabItem=(t,l,n)=>({label:l,accelerator:'CmdOrCtrl+'+n,click:()=>goTab(t)});
  const fsItem=(k,l)=>({label:l,type:'radio',checked:(document.documentElement.dataset.fs||'lg')===k,click:()=>{document.documentElement.dataset.fs=k;try{localStorage.setItem('tavfs',k)}catch(x){}fsUI()}});
- const menu=[{role:'editMenu'},{label:'Tournoi',submenu:[tabItem('joueurs','Joueurs',1),tabItem('bourse','Bourse',2),tabItem('ronde','En cours',3),tabItem('classement','Résultats',4),tabItem('saison','Saison',5),{type:'separator'},{label:'Écran géant',accelerator:'CmdOrCtrl+Shift+E',click:()=>{TV=!TV;render()}},{label:'Taille du texte',submenu:[fsItem('md','Normal'),fsItem('lg','Grand'),fsItem('xl','Très grand')]}]}];
+ const menu=[{role:'editMenu'},{label:'DocNine',submenu:[tabItem('joueurs','Joueurs',1),tabItem('bourse','Bourse',2),tabItem('ronde','En cours',3),tabItem('classement','Résultats',4),tabItem('saison','Saison',5),{type:'separator'},{label:'Écran géant',accelerator:'CmdOrCtrl+Shift+E',click:()=>{TV=!TV;render()}},{label:'Taille du texte',submenu:[fsItem('md','Normal'),fsItem('lg','Grand'),fsItem('xl','Très grand')]}]}];
  try{await DESK.Menu.setApplicationMenu(menu)}catch(e){}
  render()})();
 

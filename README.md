@@ -1,4 +1,4 @@
-# Tournoi
+# DocNine
 
 App de tournoi à vies, synchronisée en direct entre tous les téléphones.
 
