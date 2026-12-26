@@ -134,7 +134,7 @@ export class Room extends DurableObject {
       const waiting = [...this.ctx.storage.sql.exec("SELECT data FROM docs WHERE path LIKE 'insc/%'")].filter((r) => JSON.parse(r.data).st === "wait").length;
       if (waiting >= 80) return reply({ t: "register", ok: false, why: "full" });
       const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
-      const cls = ["P", "S", "2A", "A", "B", "C", "D", "E"].includes(m.cls) ? m.cls : "";
+      const cls = ["P", "S", "3A", "2A", "A", "B", "C", "D"].includes(m.cls) ? m.cls : "";
       const kind = m.kind === "cls" ? "cls" : "join";
       if (kind === "cls" && (!pid || !cls)) return reply({ t: "register", ok: false });
       let doc = { id: rid, name, pid, cls, kind, st: "wait", ts: Date.now() };

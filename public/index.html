@@ -549,9 +549,9 @@ const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 function fuzzy(q,name){q=nrm(q);if(!q)return true;const n=nrm(name);if(n.includes(q))return true;const ws=n.split(/\s+/);if(ws.map(w=>w[0]).join('').startsWith(q.replace(/\s/g,'')))return q.length>1;if(q.length>=3)return ws.some(w=>lev(q,w.slice(0,q.length))<=1)||lev(q,n.slice(0,q.length))<=1;return false}
-const DSET={fee:20,houseMode:'per',house:5,payN:0,p3:[50,30,20],p4:[40,30,20,10],bCount:-1,bAmt:10,defLives:3,rebuyFee:20,rebuyLives:0,roundMin:0,tables:0,tie:'split',prog:false,progPct:50,voice:false,classes:{P:1,S:2,'2A':3,A:4,B:5,C:6,D:7,E:8},clsV:2,pts:[10,7,5,3,2,1],ptsPart:1,seasonStart:''};
-/* classes : Pro 1 vie, Semi-pro 2, 2A 3, A 4, B 5, C 6, D 7, E 8 */
-const CLS=['P','S','2A','A','B','C','D','E'];
+const DSET={fee:20,houseMode:'per',house:5,payN:0,p3:[50,30,20],p4:[40,30,20,10],bCount:-1,bAmt:10,defLives:3,rebuyFee:20,rebuyLives:0,roundMin:0,tables:0,tie:'split',prog:false,progPct:50,voice:false,classes:{P:1,S:2,'3A':3,'2A':4,A:5,B:6,C:7,D:8},clsV:2,clsR:3,pts:[10,7,5,3,2,1],ptsPart:1,seasonStart:''};
+/* classes : Pro 1 vie, Semi-pro 2, 3A 3, 2A 4, A 5, B 6, C 7, D 8 */
+const CLS=['P','S','3A','2A','A','B','C','D'];
 const cn=k=>k==='P'?'Pro':k==='S'?'Semi-pro':'Classe '+k;
 const clsOf=(g,n)=>CLS.find(k=>+g.set.classes[k]===+n)||'';
 const newLeague=set=>({bank:[],reg:{},set:JSON.parse(JSON.stringify(set||DSET)),bounties:[],t:null,history:[],pay:{}});
@@ -563,8 +563,9 @@ const UI={q:'',filt:'all',acc:{argent:false,regles:false,points:false},pulse:nul
 function norm(x){
  if(!x||typeof x!=='object')x={};
  if(!x.L){const l=newLeague();for(const k of['bank','reg','bounties','t'])if(x[k]!=null)l[k]=x[k];if(x.set)l.set=x.set;x={v:x.v||0,cur:'d',leagues:[{id:'d',name:'Ligue principale'}],L:{d:l}}}
- for(const lg of x.leagues){const old=!!x.L[lg.id]?.set&&x.L[lg.id].set.clsV!==2,l=x.L[lg.id]=Object.assign(newLeague(),x.L[lg.id]||{});l.set=Object.assign(JSON.parse(JSON.stringify(DSET)),l.set||{});l.set.classes=old?{...DSET.classes}:Object.assign({},DSET.classes,l.set.classes||{});l.set.clsV=2;
-  l.bank.forEach(p=>{p.cls=p.cls||'';if(old&&!p.cls&&+p.lives!==+l.set.defLives)p.cls=CLS.find(k=>l.set.classes[k]===+p.lives)||'';if(old&&p.cls){p.lives=l.set.classes[p.cls]||p.lives;if(!l.t&&l.reg[p.id]!=null)l.reg[p.id]=p.lives}});
+ for(const lg of x.leagues){const old=!!x.L[lg.id]?.set&&x.L[lg.id].set.clsR!==3,l=x.L[lg.id]=Object.assign(newLeague(),x.L[lg.id]||{});l.set=Object.assign(JSON.parse(JSON.stringify(DSET)),l.set||{});l.set.classes=old?{...DSET.classes}:Object.fromEntries(CLS.map(k=>[k,+l.set.classes?.[k]||DSET.classes[k]]));l.set.clsV=2;l.set.clsR=3;
+  /* changement de barème : les vies restent, la classe suit les vies */
+  l.bank.forEach(p=>{p.cls=p.cls||'';if(old&&(p.cls||+p.lives!==+l.set.defLives))p.cls=CLS.find(k=>l.set.classes[k]===+p.lives)||'';if(!CLS.includes(p.cls))p.cls=''});
   if(l.t){const t=l.t;t.elims=t.elims||[];t.players.forEach(p=>{if(p.bv==null)p.bv=p.bounty?+l.set.bAmt:0;if(p.bw==null)p.bw=0;p.rebuys=p.rebuys||0;if(p.out&&p.outRound==null){const e=t.elims.find(e=>e.victim===p.id);p.outRound=e?e.round:0}});
    t.elims.forEach(e=>{if(e.amt==null){e.amt=e.bounty?+l.set.bAmt:0;e.carry=0;e.bvOld=e.amt}})}}
  if(!x.L[x.cur])x.cur=x.leagues[0].id;return x}
@@ -1168,12 +1169,12 @@ function inscCard(){if(RO)return'';const L=pendingInsc();if(!L.length)return'';c
 function setCls(g,p,c){p.cls=c;p.lives=+g.set.classes[c];if(!g.t&&g.reg[p.id]!=null)g.reg[p.id]=p.lives}
 function inscDecide(rid,ok){const d=INSC[rid];if(!d||!db)return;const g=G();
  if(!ok){const nd={...d,st:'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);render();return}
- if(d.kind==='cls'){const p=g.bank.find(x=>x.id===d.pid);const nd={...d,st:p?'ok':'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);if(!p){render();return}
+ if(d.kind==='cls'){const p=g.bank.find(x=>x.id===d.pid);const ok2=p&&CLS.includes(d.cls),nd={...d,st:ok2?'ok':'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);if(!ok2){render();return}
   setCls(g,p,d.cls);UI.pulse=`[data-k="p-${p.id}"] .hc`;save();toast(`${p.name} : ${cn(d.cls)}, ${p.lives} vie${p.lives>1?'s':''}`+(g.t&&g.t.players.some(x=>x.id===p.id)?'. Le tournoi en cours ne change pas.':''));return}
  let pid=d.pid&&g.bank.some(p=>p.id===d.pid)?d.pid:null;
  if(!pid)pid=g.bank.find(p=>nrm(p.name)===nrm(d.name))?.id||null;
  if(!pid){pid=uid();g.bank.push({id:pid,name:d.name,lives:+g.set.defLives||3,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
- const pb=g.bank.find(p=>p.id===pid),c=UI.iCls?.[rid]??d.cls;if(c)setCls(g,pb,c);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
+ const pb=g.bank.find(p=>p.id===pid),c=UI.iCls?.[rid]??d.cls;if(CLS.includes(c))setCls(g,pb,c);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
  const nd={...d,st:'ok',pid,name:pb.name,cls:pb.cls||''};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(pb.cls?' ('+cn(pb.cls)+')':'')+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
 /* présences envoyées par des joueurs déjà dans la banque : appliquées sans rien demander au host */
 let hereT;
