@@ -190,7 +190,7 @@ nav button[data-t=saison]:hover .bl,nav button[data-t=saison].play .bl{animation
 .mecard .who{font-size:30px}
 .chip .hearts{margin-left:8px}
 .chip:has(.hearts){display:inline-flex;align-items:center}
-#clsL,.icls{display:grid!important;gap:8px}#clsL .chip,.icls .chip{justify-content:space-between;width:100%}
+#clsL,.icls{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#clsL .chip,.icls .chip{justify-content:space-between;width:100%}
 .chip .hearts{white-space:nowrap;flex-wrap:nowrap;display:inline-flex}
 .insc{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line,rgb(255 255 255/.1))}
 .insc:first-of-type{border-top:0}
@@ -364,6 +364,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.hmod{border:0;background:none;padding:8px 0;margin:-4px 0 -8px;font-size:14px;font-weight:600;color:var(--gold);cursor:pointer;text-align:left}
 .stats>div{padding:14px 16px;border-radius:16px;background:rgb(var(--fg)/.035);box-shadow:inset 0 0 0 .5px var(--line)}
 @media(max-width:600px){.stats>div .num{font-size:22px;white-space:nowrap}}
 .num{display:block;font-weight:700;letter-spacing:-.03em;font-size:clamp(26px,7vw,38px);line-height:1.05;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
@@ -524,7 +525,11 @@ const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 function fuzzy(q,name){q=nrm(q);if(!q)return true;const n=nrm(name);if(n.includes(q))return true;const ws=n.split(/\s+/);if(ws.map(w=>w[0]).join('').startsWith(q.replace(/\s/g,'')))return q.length>1;if(q.length>=3)return ws.some(w=>lev(q,w.slice(0,q.length))<=1)||lev(q,n.slice(0,q.length))<=1;return false}
-const DSET={fee:20,houseMode:'per',house:5,payN:0,p3:[50,30,20],p4:[40,30,20,10],bCount:-1,bAmt:10,defLives:3,rebuyFee:20,rebuyLives:0,roundMin:0,tables:0,tie:'split',prog:false,progPct:50,voice:false,classes:{A:3,B:4,C:5},pts:[10,7,5,3,2,1],ptsPart:1,seasonStart:''};
+const DSET={fee:20,houseMode:'per',house:5,payN:0,p3:[50,30,20],p4:[40,30,20,10],bCount:-1,bAmt:10,defLives:3,rebuyFee:20,rebuyLives:0,roundMin:0,tables:0,tie:'split',prog:false,progPct:50,voice:false,classes:{P:1,S:2,'2A':3,A:4,B:5,C:6,D:7,E:8},clsV:2,pts:[10,7,5,3,2,1],ptsPart:1,seasonStart:''};
+/* classes : Pro 1 vie, Semi-pro 2, 2A 3, A 4, B 5, C 6, D 7, E 8 */
+const CLS=['P','S','2A','A','B','C','D','E'];
+const cn=k=>k==='P'?'Pro':k==='S'?'Semi-pro':'Classe '+k;
+const clsOf=(g,n)=>CLS.find(k=>+g.set.classes[k]===+n)||'';
 const newLeague=set=>({bank:[],reg:{},set:JSON.parse(JSON.stringify(set||DSET)),bounties:[],t:null,history:[],pay:{}});
 var SITE=location.origin+'/';
 let INSC={},inscSeen=null,meLast=null;
@@ -534,8 +539,8 @@ const UI={q:'',filt:'all',acc:{argent:false,regles:false,points:false},pulse:nul
 function norm(x){
  if(!x||typeof x!=='object')x={};
  if(!x.L){const l=newLeague();for(const k of['bank','reg','bounties','t'])if(x[k]!=null)l[k]=x[k];if(x.set)l.set=x.set;x={v:x.v||0,cur:'d',leagues:[{id:'d',name:'Ligue principale'}],L:{d:l}}}
- for(const lg of x.leagues){const l=x.L[lg.id]=Object.assign(newLeague(),x.L[lg.id]||{});l.set=Object.assign(JSON.parse(JSON.stringify(DSET)),l.set||{});l.set.classes=Object.assign({},DSET.classes,l.set.classes||{});
-  l.bank.forEach(p=>{p.cls=p.cls||''});
+ for(const lg of x.leagues){const old=!!x.L[lg.id]?.set&&x.L[lg.id].set.clsV!==2,l=x.L[lg.id]=Object.assign(newLeague(),x.L[lg.id]||{});l.set=Object.assign(JSON.parse(JSON.stringify(DSET)),l.set||{});l.set.classes=old?{...DSET.classes}:Object.assign({},DSET.classes,l.set.classes||{});l.set.clsV=2;
+  l.bank.forEach(p=>{p.cls=p.cls||'';if(old&&!p.cls&&+p.lives!==+l.set.defLives)p.cls=CLS.find(k=>l.set.classes[k]===+p.lives)||'';if(old&&p.cls){p.lives=l.set.classes[p.cls]||p.lives;if(!l.t&&l.reg[p.id]!=null)l.reg[p.id]=p.lives}});
   if(l.t){const t=l.t;t.elims=t.elims||[];t.players.forEach(p=>{if(p.bv==null)p.bv=p.bounty?+l.set.bAmt:0;if(p.bw==null)p.bw=0;p.rebuys=p.rebuys||0;if(p.out&&p.outRound==null){const e=t.elims.find(e=>e.victim===p.id);p.outRound=e?e.round:0}});
    t.elims.forEach(e=>{if(e.amt==null){e.amt=e.bounty?+l.set.bAmt:0;e.carry=0;e.bvOld=e.amt}})}}
  if(!x.L[x.cur])x.cur=x.leagues[0].id;return x}
@@ -657,9 +662,9 @@ function addCheck(){const g=G(),q=UI.draft.trim();if(!q)return{k:'',m:''};const 
 
 /* banque : ceux du dernier tournoi, et ajout de plusieurs noms d'un coup */
 function lastIds(){const g=G(),l=g.history[g.history.length-1];return l?l.results.map(r=>r.id).filter(id=>g.bank.some(p=>p.id===id)):[]}
-function manySheet(){sheet(`<div class="d" style="font-size:30px">Ajouter à la banque</div><p class="sub" style="margin-top:8px">Un nom par ligne, avec son nombre de vies au bout si tu veux (ex. Marc 5). Ils ne sont pas inscrits pour ce soir, tu les coches quand ils jouent.</p><textarea id="manyT" aria-label="Noms, un par ligne" placeholder="Un nom par ligne" style="margin-top:12px;font-size:16px"></textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b" data-close>Annuler</button><button class="b w" id="manyGo">Ajouter</button></div>`)}
-function addMany(txt){const g=G();let n=0,dup=0;for(const l of txt.split(/[\n,;]+/)){const mm=l.match(/^(.*\D)\s+(\d{1,2})\s*$/),name=(mm?mm[1]:l).replace(/\s+/g,' ').trim().slice(0,32),lv=mm?Math.max(1,Math.min(20,+mm[2])):+g.set.defLives||3;if(!name)continue;if(g.bank.some(p=>nrm(p.name)===nrm(name))){dup++;continue}g.bank.push({id:uid(),name,lives:lv,cls:''});n++}
- g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(n)save();toast((n?n+' joueur'+(n>1?'s':'')+' dans la banque':'Aucun nouveau nom')+(dup?' · '+dup+' déjà là':''))}
+function manySheet(){sheet(`<div class="d" style="font-size:30px">Ajouter à la banque</div><p class="sub" style="margin-top:8px">Un nom par ligne, avec son nombre de vies au bout si tu veux (ex. Marc 5). La classe se met toute seule. Ils ne sont pas inscrits pour ce soir, tu les coches quand ils jouent.</p><textarea id="manyT" aria-label="Noms, un par ligne" placeholder="Un nom par ligne" style="margin-top:12px;font-size:16px"></textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b" data-close>Annuler</button><button class="b w" id="manyGo">Ajouter</button></div>`)}
+function addMany(txt){const g=G();let n=0,dup=0,up=0;for(const l of txt.split(/[\n,;]+/)){const mm=l.match(/^(.*\D)\s+(\d{1,2})\s*$/),name=(mm?mm[1]:l).replace(/\s+/g,' ').trim().slice(0,32),lv=mm?Math.max(1,Math.min(20,+mm[2])):+g.set.defLives||3;if(!name)continue;const ex=g.bank.find(p=>nrm(p.name)===nrm(name));if(ex){if(mm&&(+ex.lives!==lv||!ex.cls)){ex.lives=lv;ex.cls=clsOf(g,lv);if(!g.t&&g.reg[ex.id]!=null)g.reg[ex.id]=lv;up++}else dup++;continue}g.bank.push({id:uid(),name,lives:lv,cls:mm?clsOf(g,lv):''});n++}
+ g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(n||up)save();toast((n?n+' joueur'+(n>1?'s':'')+' dans la banque':'Aucun nouveau nom')+(up?' · '+up+' mis à jour':'')+(dup?' · '+dup+' déjà là':''))}
 
 function vJoueurs(){const LK=linked(),g=G(),reg=regList(),t=g.t,inT=id=>t&&t.players.some(p=>p.id===id),cls=g.set.classes,m=cash();
  const F=UI.filt,list=g.bank.filter(p=>fuzzy(UI.q,p.name)&&(F==='all'||(F==='in'?(t?inT(p.id):g.reg[p.id]!=null):F==='out'?!(t?inT(p.id):g.reg[p.id]!=null):p.cls===F)));
@@ -669,24 +674,37 @@ function vJoueurs(){const LK=linked(),g=G(),reg=regList(),t=g.t,inT=id=>t&&t.pla
  <form id="addF" class="ed"><div class="row"><label class="fl"><input id="addN" placeholder=" " autocomplete="off" value="${esc(UI.draft)}"><span>Nouveau joueur</span></label><button class="b" ${chk.k==='bad'||!UI.draft.trim()?'disabled':''}>Ajouter</button></div>
  <p class="msg ${chk.k}" id="addMsg">${esc(chk.m)}</p>${sg.length?`<div class="sugs">${sg.map(s=>`<button type="button" class="chip" data-sug="${s.id}">${esc(s.name)} <span style="opacity:.6;font-weight:500">· ${esc(s.from)}</span></button>`).join('')}</div>`:''}</form>
  ${g.bank.length>5?`<div style="margin-top:6px"><label class="fl"><input id="qN" placeholder=" " autocomplete="off" value="${esc(UI.q)}"><span>Rechercher (accents et fautes acceptés)</span></label></div>
- <div class="chips">${[['all','Tous'],['in',t?'En jeu':'Inscrits'],['out','Absents'],['A','Classe A'],['B','Classe B'],['C','Classe C']].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-filt="${k}">${l}</button>`).join('')}</div>`:''}
+ <div class="chips">${[['all','Tous'],['in',t?'En jeu':'Inscrits'],['out','Absents'],...CLS.filter(k=>k===F||g.bank.some(p=>p.cls===k)).map(k=>[k,cn(k)])].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-filt="${k}">${l}</button>`).join('')}</div>`:''}
  <div id="plist">${list.length?list.map(p=>{const on=t?inT(p.id):g.reg[p.id]!=null,lv=t?(inT(p.id)?P(p.id).lives:p.lives):(on?g.reg[p.id]:p.lives);return `<div class="srow" data-k="p-${p.id}"><div class="sact ed"><button class="s1" data-stat="${p.id}">Fiche</button><button class="s2" data-del="${p.id}">Retirer</button></div><div class="front" data-swipe="${p.id}"><div class="pl ${on?'':'off'}">
   ${t?(on?'<span style="width:28px"></span>':`<button class="b sm ed" data-late="${p.id}">Entrer</button>`):`<button class="ck ${on?'on':''} ed" data-reg="${p.id}" role="checkbox" aria-checked="${on}" aria-label="Inscrire ${esc(p.name)}">${CHECK}</button>`}
   ${av(p)}<span><span class="nm" data-stat="${p.id}">${esc(p.name)}</span>${LK.has(p.id)?`<button class="tag" data-unlink="${p.id}" title="Inscrit sur son téléphone. Touche pour délier.">Sur son tél.</button>`:''}${g.bounties.includes(p.id)&&on&&!t?`<span class="tag ${UI.justDrew?'pop':''}">Prime</span>`:''}</span><button class="rm ed" data-del="${p.id}" aria-label="Retirer ${esc(p.name)} de la ligue" ${t&&on?'hidden':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Retirer</span></button>
   
-  <div class="clsrow"><select class="cls ed ${p.cls?'on':''}" data-clsel="${p.id}" aria-label="Classe de ${esc(p.name)}" ${t&&on?'disabled':''}><option value="" ${!p.cls?'selected':''}>${p.cls?'Sans classe':'Classe'}</option>${['A','B','C'].map(c=>`<option value="${c}" ${p.cls===c?'selected':''}>Classe ${c}</option>`).join('')}</select><span class="lv">${t&&on?hc(lv):`<button class="ic ed" data-lv="${p.id}" data-d="-1" aria-label="Moins de vies">−</button>${hc(lv)}<button class="ic ed" data-lv="${p.id}" data-d="1" aria-label="Plus de vies">+</button>`}</span></div></div></div></div>`}).join(''):`<p class="sub" style="margin:8px 0 0">${g.bank.length?'Aucun joueur ne correspond.':'La banque est vide. Ajoute les noms une fois, ils resteront ici.'}</p>`}</div></section>
+  <div class="clsrow"><select class="cls ed ${p.cls?'on':''}" data-clsel="${p.id}" aria-label="Classe de ${esc(p.name)}" ${t&&on?'disabled':''}><option value="" ${!p.cls?'selected':''}>${p.cls?'Sans classe':'Classe'}</option>${CLS.map(c=>`<option value="${c}" ${p.cls===c?'selected':''}>${cn(c)} · ${cls[c]} vie${cls[c]>1?'s':''}</option>`).join('')}</select><span class="lv">${t&&on?hc(lv):`<button class="ic ed" data-lv="${p.id}" data-d="-1" aria-label="Moins de vies">−</button>${hc(lv)}<button class="ic ed" data-lv="${p.id}" data-d="1" aria-label="Plus de vies">+</button>`}</span></div></div></div></div>`}).join(''):`<p class="sub" style="margin:8px 0 0">${g.bank.length?'Aucun joueur ne correspond.':'La banque est vide. Ajoute les noms une fois, ils resteront ici.'}</p>`}</div></section>
  ${t?'':`<section class="card ed"><h2 class="d">Têtes mises à prix</h2><p class="sub">Tirage au sort parmi les inscrits.${g.set.prog?' Prime progressive : le gagnant touche '+g.set.progPct+' % et le reste s’ajoute à sa propre tête.':' Celui qui enlève la dernière vie empoche la prime.'}</p>
  <div class="grid"><label>Nombre<select id="bCount"><option value="-1" ${g.set.bCount<0?'selected':''}>Auto (${autoB(reg.length)})</option>${[0,1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${n==g.set.bCount?'selected':''}>${n}</option>`).join('')}</select></label>
  <label>Montant chacune ($)<input id="bAmt" type="number" min="0" step="1" inputmode="numeric" value="${g.set.bAmt}"></label></div>
  <div class="row" style="margin-top:14px"><button id="bDraw" class="b" ${reg.length<2?'disabled':''}>Tirer ${effB()} prime${effB()>1?'s':''}</button>
  <span class="sub" style="margin:0">${g.bounties.filter(id=>g.reg[id]!=null).map(id=>esc(g.bank.find(p=>p.id===id)?.name)).join(' · ')||'Aucune tirée'}</span></div></section>`}
  <section class="card"><div class="foot"><div><span class="lbl">${t?'En jeu':'Inscrits'}</span><div class="cnt" data-odo="cnt">${t?t.players.length:reg.length}</div></div>${stack(t?t.players:reg)}</div>
- <p class="sub" style="margin:12px 0 0">Bourse estimée ${money(m.purse)} · inscription ${money(g.set.fee)}</p></section>`}
+ <p class="sub" style="margin:12px 0 0">Bourse estimée ${money(m.purse)} · inscription ${money(g.set.fee)}</p><p class="sub ed" style="margin:4px 0 0">La salle garde ${money(m.house)} <button class="hmod" data-house style="margin-left:6px">Modifier</button></p></section>`}
+
+/* part de la salle : se règle pour chaque tournoi, avec l'aperçu de la bourse avant d'enregistrer */
+function houseSheet(){const s=G().set;UI.hm=s.houseMode;
+ sheet(`<div class="d" style="font-size:30px">Part de la salle</div><p class="sub" style="margin-top:8px">Ce que la salle garde pour ce tournoi. Le montant reste le même la prochaine fois, tant que tu ne le changes pas.</p>
+ <form id="hF"><div class="seg" style="display:flex;margin-top:14px">${[['per','Par joueur'],['fixed','Montant fixe']].map(([k,l])=>`<button type="button" style="flex:1;justify-content:center" class="${UI.hm===k?'on':''}" data-hm="${k}">${l}</button>`).join('')}</div>
+ <label style="display:block;margin-top:14px"><span id="hL"></span><input id="hA" type="number" min="0" step="any" inputmode="decimal" value="${s.house}" style="margin-top:6px"></label>
+ <p class="msg" id="hP" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-close>Annuler</button><button class="b w">Enregistrer</button></div></form>`);houseSync()}
+function houseSync(){const s=G().set,o=[s.houseMode,s.house],v=Math.max(0,+$('#hA').value||0);s.houseMode=UI.hm;s.house=v;const m=cash();[s.houseMode,s.house]=o;
+ for(const b of $$('[data-hm]'))b.classList.toggle('on',b.dataset.hm===UI.hm);$('#hL').textContent=UI.hm==='per'?'Montant par joueur ($)':'Montant total ($)';
+ const over=m.n>0&&m.house+m.bounty>m.pot;$('#hP').className='msg '+(over?'warn':'');
+ $('#hP').textContent=!m.n?'Coche des joueurs pour voir la bourse.':over?`La salle et les primes dépassent les ${money(m.pot)} encaissés.`:`${m.n} joueur${m.n>1?'s':''} : la salle garde ${money(m.house)}, il reste ${money(m.purse)} à partager.`}
+document.addEventListener('input',e=>{if(e.target.id==='hA')houseSync()});
+document.addEventListener('submit',e=>{if(e.target.id!=='hF')return;e.preventDefault();if(RO)return;const s=G().set;s.houseMode=UI.hm;s.house=Math.max(0,+$('#hA').value||0);closeSheet();save();toast('La salle garde '+money(cash().house))});
 
 function vBourse(){const g=G(),s=g.set,m=cash(),pct=m.pct,es=entrants(),tot=pct.reduce((a,b)=>a+ +b,0);
  return `<section class="card hero"><span class="lbl">Bourse à partager</span><span class="num big" style="--n:${money(m.purse).length}" data-odo="purse">${money(m.purse)}</span>
  <div class="stats" style="margin-top:18px"><div><span class="lbl">Encaissé</span><span class="num" data-odo="pot">${money(m.pot)}</span><span class="sub">${m.n} entrées${m.rb?' · '+m.rb+' rachat'+(m.rb>1?'s':''):''}</span></div>
- <div><span class="lbl">Salle</span><span class="num" data-odo="house">${money(m.house)}</span></div><div><span class="lbl">Primes</span><span class="num" data-odo="bty">${money(m.bounty)}</span></div></div>
+ <div><span class="lbl">Salle</span><span class="num" data-odo="house">${money(m.house)}</span><button class="hmod ed" data-house>Modifier</button></div><div><span class="lbl">Primes</span><span class="num" data-odo="bty">${money(m.bounty)}</span></div></div>
  <div style="margin-top:20px" id="pays">${m.pays.map((v,i)=>`<div class="pay"><span class="d">${i+1}<sup style="font-size:.5em">e</sup></span><div class="track"><div class="fill" style="width:${pct[0]?pct[i]/pct[0]*100:0}%"></div></div><b>${money(v)}</b></div>`).join('')}</div></section>
  <section class="card ed"><div class="foot"><h2 class="d">Caisse</h2>${m.missN?`<span class="tag warn">${m.missN} à payer · ${money(m.miss)}</span>`:es.length?`<span class="tag"><span class="chk on">${CHECK}</span> Tout est payé</span>`:''}</div>
  <div class="stats" style="margin:10px 0 12px"><div><span class="lbl">Comptant</span><span class="num" data-odo="cash">${money(m.cashIn)}</span></div><div><span class="lbl">Virement</span><span class="num" data-odo="wire">${money(m.wire)}</span></div></div>
@@ -702,7 +720,7 @@ function vBourse(){const g=G(),s=g.set,m=cash(),pct=m.pct,es=entrants(),tot=pct.
  <div class="grid">${pct.map((v,i)=>`<label>${i+1}<sup>e</sup> place<input data-pct="${i}" type="number" min="0" max="100" inputmode="numeric" value="${v}"></label>`).join('')}</div>
  <p class="msg ${tot===100?'':'warn'}">${tot===100?'Aperçu : '+m.pays.map((v,i)=>(i+1)+'<sup>e</sup> '+money(v)).join(' · '):`Total ${tot} % : ${tot<100?'il manque '+(100-tot):'il y a '+(tot-100)+' de trop'} %.`}</p>`)}
  ${acc('regles','Règles',`<div class="grid"><label>Vies par défaut<input id="defLives" type="number" min="1" max="20" inputmode="numeric" value="${s.defLives}"></label>
- ${['A','B','C'].map(c=>`<label>Classe ${c} (vies)<input data-clsv="${c}" type="number" min="1" max="20" inputmode="numeric" value="${s.classes[c]}"></label>`).join('')}
+ ${CLS.map(c=>`<label>${cn(c)} (vies)<input data-clsv="${c}" type="number" min="1" max="20" inputmode="numeric" value="${s.classes[c]}"></label>`).join('')}
  <label>Vies au rachat<input id="rebuyLives" type="number" min="0" max="20" inputmode="numeric" value="${s.rebuyLives}"></label>
  <label>Chrono par ronde (min)<input id="roundMin" type="number" min="0" max="120" inputmode="numeric" value="${s.roundMin}"></label>
  <label>Tables / cibles<input id="tables" type="number" min="0" max="40" inputmode="numeric" value="${s.tables}"></label>
@@ -764,7 +782,7 @@ function statSheet(id,from){const g=G(),bp=g.bank.find(b=>b.id===id),tp=g.t&&g.t
  g.history.forEach(h=>{const r=h.results.find(r=>r.id===id);if(!r)return;n++;if(r.place===1)w++;if(r.place<=3)pod++;gain+=r.gain;bty+=r.bounty||0;
   (h.elims||[]).forEach(e=>{if(e.by===id){kills++;vic[e.v]=(vic[e.v]||0)+1}if(e.v===id){deaths++;if(e.by)nem[e.by]=(nem[e.by]||0)+1}})});
  const nm=x=>{const k=Object.entries(x).sort((a,b)=>b[1]-a[1])[0];if(!k)return'—';const q=g.bank.find(b=>b.id===k[0]);return (q?q.name:'?')+' ('+k[1]+')'};
- sheet(`<div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${av(p,1)}<div><div class="d" style="font-size:34px">${esc(p.name)}</div>${bp&&bp.cls?`<span class="lbl">Classe ${bp.cls}</span>`:''}</div></div>
+ sheet(`<div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${av(p,1)}<div><div class="d" style="font-size:34px">${esc(p.name)}</div>${bp&&bp.cls?`<span class="lbl">${cn(bp.cls)}</span>`:''}</div></div>
  <div class="stats">${[['Tournois',n],['Victoires',w],['Podiums',pod],['Éliminations',kills],['Éliminé',deaths],['Primes',money(bty)],['Gains',money(gain)]].map(([l,v])=>`<div><span class="lbl">${l}</span><span class="num" style="font-size:26px">${v}</span></div>`).join('')}</div>
  <div class="stats" style="margin-top:10px"><div><span class="lbl">Bête noire</span><span style="display:block;margin-top:6px;font-weight:600">${esc(nm(nem))}</span></div><div><span class="lbl">Victime favorite</span><span style="display:block;margin-top:6px;font-weight:600">${esc(nm(vic))}</span></div></div>
  <div class="row" style="justify-content:flex-end;margin-top:18px">${bp&&!RO?`<button class="b sm" data-photo="${id}">${ph(id)?'Changer la photo':'Ajouter une photo'}</button>${ph(id)?`<button class="b sm" data-unphoto="${id}">Retirer la photo</button>`:''}<button class="b sm" data-rename="${id}">Renommer</button>${!tp?`<button class="b sm" data-del="${id}">Retirer de la ligue</button>`:''}`:''}<button class="b w sm" data-close>Fermer</button></div>`,from)}
@@ -879,7 +897,7 @@ async function instUI(){const b=$('#instB');if(!b||!DESK?.install)return;let st=
  else if(st==='installed'&&DESK.install.open){b.dataset.st=st;$('#instL').textContent='Ouvrir l’app Tournoi';b.hidden=false}else b.hidden=true}
 function classSheet(){const g=G(),c=g.set.classes,cnt=k=>g.bank.filter(p=>p.cls===k).length;
  sheet(`<div class="d" style="font-size:30px">Classes et cœurs</div><p class="sub" style="margin-top:8px">Nombre de cœurs de départ pour chaque classe. Les joueurs de la classe sont mis à jour tout de suite.</p>
- ${['A','B','C'].map(k=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto;border-top:.5px solid var(--line)"><span><span class="nm" style="font-size:20px">Classe ${k}</span><small class="lbl" style="display:block">${cnt(k)} joueur${cnt(k)>1?'s':''}</small></span><span class="lv"><button class="ic" data-clsadj="${k}" data-d="-1" aria-label="Un cœur de moins pour la classe ${k}">−</button>${hc(c[k])}<button class="ic" data-clsadj="${k}" data-d="1" aria-label="Un cœur de plus pour la classe ${k}">+</button></span></div>`).join('')}
+ ${CLS.map(k=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto;border-top:.5px solid var(--line)"><span><span class="nm" style="font-size:20px">${cn(k)}</span><small class="lbl" style="display:block">${cnt(k)} joueur${cnt(k)>1?'s':''}</small></span><span class="lv"><button class="ic" data-clsadj="${k}" data-d="-1" aria-label="Un cœur de moins : ${cn(k)}">−</button>${hc(c[k])}<button class="ic" data-clsadj="${k}" data-d="1" aria-label="Un cœur de plus : ${cn(k)}">+</button></span></div>`).join('')}
  <p class="msg">${g.t?'Le tournoi en cours garde ses cœurs actuels. Le changement s’applique au prochain tournoi.':''}</p>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b w" data-close>Terminé</button></div>`)}
 function openMenu(){const pop=$('#pop'),b=$('#menuB'),fs=document.documentElement.dataset.fs||'lg';let i=0;const I=()=>`style="--i:${i++}"`;
@@ -926,12 +944,14 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.del){closeSwipes();const p=g.bank.find(x=>x.id===d.del);if(g.t&&g.t.players.some(x=>x.id===p.id)){toast(`${p.name} joue en ce moment`);return}if(await ask(`Retirer ${p.name} de cette ligue? Son historique reste dans la saison.`,'Retirer')){g.bank=g.bank.filter(x=>x.id!==p.id);delete g.reg[p.id];save()}return}
  if(d.delhist){if(await ask('Supprimer ce tournoi de l’historique? Les points de saison seront recalculés.','Supprimer')){g.history=g.history.filter(h=>h.id!==d.delhist);save()}return}
  if(d.sug){const s=addSugs().find(x=>x.id===d.sug);if(!s)return;const lv=s.lives||+g.set.defLives||3;g.bank.push({id:s.id,name:s.name,lives:lv,cls:s.cls||''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(!g.t)g.reg[s.id]=lv;UI.draft='';UI.pulse=`[data-k="p-${s.id}"] .av`;save();toast(`${s.name} ajouté`);return}
+ if(d.house!=null){if(!RO)houseSheet();return}
+ if(d.hm){UI.hm=d.hm;houseSync();return}
  if(b.id==='sameB'){let n=0;for(const id of lastIds())if(g.reg[id]==null){g.reg[id]=g.bank.find(p=>p.id===id).lives;n++}save();toast(n+' joueur'+(n>1?'s':'')+' coché'+(n>1?'s':''));return}
  if(b.id==='manyB'){manySheet();setTimeout(()=>$('#manyT')?.focus(),80);return}
  if(b.id==='manyGo'){const v=$('#manyT').value;closeSheet();addMany(v);return}
  if(d.reg){const on=g.reg[d.reg]==null;if(on)g.reg[d.reg]=g.bank.find(p=>p.id===d.reg).lives;else delete g.reg[d.reg];UI.pulse=on?`[data-k="p-${d.reg}"] .ck`:null;save();return}
- if(d.cyc){const p=g.bank.find(x=>x.id===d.cyc),o=['','A','B','C'];p.cls=o[(o.indexOf(p.cls)+1)%4];UI.pulse=`[data-k="p-${p.id}"] .cls`;if(p.cls){p.lives=+g.set.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}save();return}
- if(d.lv){const p=g.bank.find(x=>x.id===d.lv);if(g.reg[p.id]!=null&&!g.t)g.reg[p.id]=Math.max(1,g.reg[p.id]+ +d.d);else p.lives=Math.max(1,p.lives+ +d.d);save();return}
+ if(d.cyc){const p=g.bank.find(x=>x.id===d.cyc),o=['',...CLS];p.cls=o[(o.indexOf(p.cls)+1)%o.length];UI.pulse=`[data-k="p-${p.id}"] .cls`;if(p.cls){p.lives=+g.set.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}save();return}
+ if(d.lv){const p=g.bank.find(x=>x.id===d.lv);if(g.reg[p.id]!=null&&!g.t)g.reg[p.id]=Math.max(1,g.reg[p.id]+ +d.d);else{p.lives=Math.max(1,p.lives+ +d.d);p.cls=clsOf(g,p.lives)}save();return}
  if(d.late){const p=g.bank.find(x=>x.id===d.late);snap();g.t.players.push({id:p.id,name:p.name,lives:p.lives,start:p.lives,bounty:false,bv:0,bw:0,out:false,outSeq:0,rebuys:0});save();toast(`${p.name} entre au prochain tirage`);return}
  if(d.pay){const was=g.pay[d.pay];if(was===d.m)delete g.pay[d.pay];else g.pay[d.pay]=d.m;UI.pulse=was===d.m?null:`[data-k="c-${d.pay}"] .seg`;save();return}
  if(d.rebuy){const p=P(d.rebuy);if(!await ask(`Rachat pour ${p.name} à ${money(g.set.rebuyFee)}?`,'Rachat'))return;snap();p.out=false;p.outRound=null;p.lives=+g.set.rebuyLives||p.start;p.rebuys=(p.rebuys||0)+1;if(g.pay[p.id])delete g.pay[p.id];UI.pulse=`[data-k="v-${p.id}"] .av`;save();toast(`${p.name} revient avec ${p.lives} vies`);return}
@@ -972,7 +992,7 @@ document.addEventListener('change',async e=>{const el=e.target;if(el.id==='fsSel
  if(el.id==='league'){const v=el.value;if(v==='__new'){const n=await askText('Nom de la nouvelle ligue','Jeudi');if(n){const id=uid();S.leagues.push({id,name:n});S.L[id]=newLeague(g.set);S.cur=id;undo=[];tab='joueurs';save();render(true);toast(`Ligue ${n} créée avec les mêmes réglages`)}else render()}
   else if(v==='__ren'){const l=S.leagues.find(l=>l.id===S.cur),n=await askText('Nom de la ligue',l.name);if(n){l.name=n;save()}else render()}
   else{S.cur=v;undo=[];prevLives={};save();render(true)}return}
- if(el.dataset.clsel){const p=g.bank.find(x=>x.id===el.dataset.clsel);p.cls=el.value;if(p.cls){p.lives=+s.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}UI.pulse=`[data-k="p-${p.id}"] .hc`;save();if(p.cls)toast(`${p.name} : classe ${p.cls}, ${p.lives} cœurs`);return}
+ if(el.dataset.clsel){const p=g.bank.find(x=>x.id===el.dataset.clsel);p.cls=el.value;if(p.cls){p.lives=+s.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}UI.pulse=`[data-k="p-${p.id}"] .hc`;save();if(p.cls)toast(`${p.name} : ${cn(p.cls)}, ${p.lives} vie${p.lives>1?'s':''}`);return}
  if(el.type==='number'){if(el.value==='')el.value=0;if(setField(el))save();return}
  if(el.id==='payN'||el.id==='bCount'){s[el.id]=+el.value;save()}else if(el.id==='houseMode'||el.id==='tie'){s[el.id]=el.value;save()}
  else if(el.id==='prog'||el.id==='voice'){s[el.id]=el.checked;save();if(el.id==='voice'&&el.checked)say('Annonces activées')}
@@ -1063,7 +1083,8 @@ function isGuest(){return!!(window.TAUTH&&window.TAUTH.role()==='guest')}
 function linked(){return new Set(Object.values(INSC).filter(d=>d.st==='ok'&&d.pid&&d.kind!=='cls').map(d=>d.pid))}
 function pendingInsc(){return Object.values(INSC).filter(d=>d.st==='wait').sort((a,b)=>a.ts-b.ts)}
 const HTS=n=>`<span class="hearts" role="img" aria-label="${n} cœurs">${('<i>'+HRT+'</i>').repeat(Math.min(+n||0,8))}</span>`;
-const clsChips=(sel,attr)=>{const c=G().set.classes;return ['A','B','C'].map(k=>`<button type="button" class="chip ${sel===k?'on':''}" data-${attr}="${k}"><span>Classe ${k}</span>${HTS(c[k])}</button>`).join('')};
+const HN=n=>`<span class="hearts" role="img" aria-label="${n} vie${n>1?'s':''}"><i>${HRT}</i><b>${n}</b></span>`;
+const clsChips=(sel,attr)=>{const c=G().set.classes;return CLS.map(k=>`<button type="button" class="chip ${sel===k?'on':''}" data-${attr}="${k}"><span>${cn(k)}</span>${HN(c[k])}</button>`).join('')};
 function whoSheet(){const g=G(),taken=linked(),mine=ME();UI.mePick=null;UI.meCls='';
  sheet(`<div class="d" style="font-size:30px">C’est qui?</div><p class="sub" style="margin-top:8px">${g.bank.length?'Touche ton nom et c’est fait. Ton téléphone s’en souviendra les prochaines fois.':'Écris ton nom et choisis ta classe. Le host va accepter ton inscription.'}</p>
  ${g.bank.length?`<div id="whoL">${g.bank.map(p=>`<button type="button" class="chip" data-mepick="${p.id}" data-cls="${p.cls||''}" data-taken="${taken.has(p.id)&&p.id!==mine?1:''}">${esc(p.name)}</button>`).join('')}</div>`:''}
@@ -1073,7 +1094,7 @@ function whoSheet(){const g=G(),taken=linked(),mine=ME();UI.mePick=null;UI.meCls
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-close>Plus tard</button><button class="b w" id="meGo" disabled>M’inscrire</button></div></form>`)}
 function whoSync(){const pk=UI.mePick&&$(`[data-mepick="${UI.mePick}"]`),cw=$('#clsW'),wm=$('#whoM');if(cw)cw.hidden=!!pk;if(wm)wm.textContent=pk?(pk.dataset.taken?'Ce nom est déjà sur un autre téléphone. Le host devra accepter.':''):($('#meN')?.value||'').trim()?'Nouveau joueur : le host accepte une seule fois, puis tu restes dans la banque.':'';const go=$('#meGo');if(go)go.disabled=!(UI.mePick||($('#meN')?.value||'').trim());for(const b of $$('[data-mepick]'))b.classList.toggle('on',b.dataset.mepick===UI.mePick);for(const b of $$('[data-mecls]'))b.classList.toggle('on',b.dataset.mecls===UI.meCls)}
 function clsReqSheet(){const d=meDoc(),p=G().bank.find(x=>x.id===d?.pid);if(!p)return;UI.reqCls=p.cls||'';
- sheet(`<div class="d" style="font-size:30px">Changer de classe</div><p class="sub" style="margin-top:8px">${p.cls?'Tu es en classe '+p.cls+'. ':''}Le host doit accepter le changement.</p><div class="chips" style="margin-top:14px">${clsChips(UI.reqCls,'reqcls')}</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="b" data-close>Annuler</button><button class="b w" id="reqGo" disabled>Demander</button></div>`)}
+ sheet(`<div class="d" style="font-size:30px">Changer de classe</div><p class="sub" style="margin-top:8px">${p.cls?'Ta classe : '+cn(p.cls)+'. ':''}Le host doit accepter le changement.</p><div class="chips" style="margin-top:14px">${clsChips(UI.reqCls,'reqcls')}</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="b" data-close>Annuler</button><button class="b w" id="reqGo" disabled>Demander</button></div>`)}
 async function sendReg(name,pid,cls,kind){closeSheet();const r=await window.TAUTH.register(name,pid,cls||'',kind||'join');
  if(r.ok){if(kind!=='cls')setRid(r.rid);const ok=r.doc?.st==='ok';toast(ok?(G().t?'Content de te revoir, '+r.doc.name:'C’est noté, '+r.doc.name+'. Tu joues ce soir'):kind==='cls'?'Demande envoyée au host':'Demande envoyée. Le host doit accepter.');render()}
  else toast(r.offline?'Pas de connexion au serveur':r.why==='many'?'Trop de demandes depuis ce téléphone':'Demande impossible')}
@@ -1086,22 +1107,22 @@ function meCard(){if(!isGuest())return'';const d=meDoc();
  else if(t)line='Pas dans le tournoi en cours.';else line=d.here==='in'?'C’est noté. Le host te voit dès que son app est ouverte.':g.reg[d.pid]!=null&&d.here!=='out'?'Inscrit pour ce soir.':'Joues-tu ce soir?';
  const inn=!t&&(d.here==='in'||(g.reg[d.pid]!=null&&d.here!=='out')),hb=!t&&pb?`<button class="b sm ${inn?'':'w'}" data-here="${inn?'':1}">${inn?'Finalement, je ne joue pas':'Je joue ce soir'}</button>`:'';
  const cr=Object.values(INSC).find(x=>x.kind==='cls'&&x.pid===d.pid&&x.st==='wait');
- return `<section class="card mecard"><span class="lbl">Toi${pb&&pb.cls?' · Classe '+pb.cls:''}</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:10px">${dots(pp)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p>${cr?`<p class="sub" style="margin-top:6px">Demande de classe ${cr.cls} en attente.</p>${hb?`<div class="row" style="margin-top:12px">${hb}</div>`:''}`:pb?`<div class="row" style="margin-top:12px">${hb}<button class="b sm" data-clsreq>Changer de classe</button></div>`:''}</section>`}
+ return `<section class="card mecard"><span class="lbl">Toi${pb&&pb.cls?' · '+cn(pb.cls):''}</span><div class="d who" style="margin-top:6px">${esc(pb?pb.name:d.name)}</div>${pp&&!pp.out?`<div style="margin-top:10px">${dots(pp)}</div>`:''}<p class="sub" style="margin-top:8px">${line}</p>${cr?`<p class="sub" style="margin-top:6px">Demande en attente : ${cn(cr.cls)}.</p>${hb?`<div class="row" style="margin-top:12px">${hb}</div>`:''}`:pb?`<div class="row" style="margin-top:12px">${hb}<button class="b sm" data-clsreq>Changer de classe</button></div>`:''}</section>`}
 function inscCard(){if(RO)return'';const L=pendingInsc();if(!L.length)return'';const g=G();
  return `<section class="card mecard"><h2 class="d">Inscriptions</h2><p class="sub">Des joueurs demandent à entrer depuis leur téléphone.</p>${L.map(d=>{const ex=d.pid?g.bank.find(p=>p.id===d.pid):g.bank.find(p=>nrm(p.name)===nrm(d.name));
   const cs=UI.iCls?.[d.id]??d.cls,cl=g.set.classes;
-  if(d.kind==='cls')return `<div class="insc"><span><span class="nm">${esc(ex?ex.name:d.name)}</span><br><span class="sub" style="font-size:.85em">Demande la classe ${d.cls} ${HTS(cl[d.cls])}${ex&&ex.cls?' · actuellement '+ex.cls:''}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`;
-  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span></span><div class="chips icls" style="margin:4px 0 0">${['A','B','C'].map(c=>`<button type="button" class="chip ${cs===c?'on':''}" data-icls="${d.id}" data-c="${c}"><span>Classe ${c}</span>${HTS(cl[c])}</button>`).join('')}</div><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
+  if(d.kind==='cls')return `<div class="insc"><span><span class="nm">${esc(ex?ex.name:d.name)}</span><br><span class="sub" style="font-size:.85em">Demande : ${cn(d.cls)} ${HN(cl[d.cls])}${ex&&ex.cls?' · actuellement '+cn(ex.cls):''}</span></span><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`;
+  return `<div class="insc"><span><span class="nm">${esc(d.name)}</span><br><span class="sub" style="font-size:.85em">${ex?(d.pid?'Dit être ce joueur':'Même nom que '+esc(ex.name)):'Nouveau joueur'}</span></span><div class="chips icls" style="margin:4px 0 0">${CLS.map(c=>`<button type="button" class="chip ${cs===c?'on':''}" data-icls="${d.id}" data-c="${c}"><span>${cn(c)}</span>${HN(cl[c])}</button>`).join('')}</div><span class="row"><button class="b sm" data-iref="${d.id}">Refuser</button><button class="b sm w" data-iacc="${d.id}">Accepter</button></span></div>`}).join('')}</section>`}
 function setCls(g,p,c){p.cls=c;p.lives=+g.set.classes[c];if(!g.t&&g.reg[p.id]!=null)g.reg[p.id]=p.lives}
 function inscDecide(rid,ok){const d=INSC[rid];if(!d||!db)return;const g=G();
  if(!ok){const nd={...d,st:'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);render();return}
  if(d.kind==='cls'){const p=g.bank.find(x=>x.id===d.pid);const nd={...d,st:p?'ok':'no'};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);if(!p){render();return}
-  setCls(g,p,d.cls);UI.pulse=`[data-k="p-${p.id}"] .hc`;save();toast(`${p.name} : classe ${d.cls}, ${p.lives} cœurs`+(g.t&&g.t.players.some(x=>x.id===p.id)?'. Le tournoi en cours ne change pas.':''));return}
+  setCls(g,p,d.cls);UI.pulse=`[data-k="p-${p.id}"] .hc`;save();toast(`${p.name} : ${cn(d.cls)}, ${p.lives} vie${p.lives>1?'s':''}`+(g.t&&g.t.players.some(x=>x.id===p.id)?'. Le tournoi en cours ne change pas.':''));return}
  let pid=d.pid&&g.bank.some(p=>p.id===d.pid)?d.pid:null;
  if(!pid)pid=g.bank.find(p=>nrm(p.name)===nrm(d.name))?.id||null;
  if(!pid){pid=uid();g.bank.push({id:pid,name:d.name,lives:+g.set.defLives||3,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
  const pb=g.bank.find(p=>p.id===pid),c=UI.iCls?.[rid]??d.cls;if(c)setCls(g,pb,c);if(!g.t&&g.reg[pid]==null)g.reg[pid]=pb.lives;
- const nd={...d,st:'ok',pid,name:pb.name,cls:pb.cls||''};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(pb.cls?' (classe '+pb.cls+')':'')+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
+ const nd={...d,st:'ok',pid,name:pb.name,cls:pb.cls||''};INSC[rid]=nd;db.doc('insc/'+rid).set(nd);UI.pulse=`[data-k="p-${pid}"] .av`;save();toast(pb.name+(pb.cls?' ('+cn(pb.cls)+')':'')+(g.t?' accepté. Touche Entrer pour l’ajouter au tournoi.':' accepté et inscrit pour ce soir'))}
 /* présences envoyées par des joueurs déjà dans la banque : appliquées sans rien demander au host */
 let hereT;
 function hereWatch(){clearTimeout(hereT);hereT=setTimeout(()=>{if(!db||!ready||!window.TAUTH?.isHost())return;const g=G(),L=Object.values(INSC).filter(d=>d.st==='ok'&&d.here);if(!L.length)return;let ch=false;
