@@ -303,8 +303,20 @@ label input,label select{font-weight:500;color:var(--ink)}
 .front.anim{transition:transform .5s var(--E)}
 .clsrow{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-left:0;margin-top:-2px}.clsrow .lv,.lv .ic,.hc{flex:none}.clsrow .cls{flex:1 1 auto;min-width:0;max-width:190px}.clsrow .cls{margin-top:0}.clsrow .lv{margin-left:auto}
 .pl .ic{width:40px;height:40px}
+.clr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;border-top:.5px solid var(--line)}.clr .lbl{margin-left:8px;font-size:13px}.clr .ic{width:36px;height:36px}
+/* banque : liste qui défile, une ligne par joueur */
+#plist{margin-top:12px;max-height:calc(58vh/var(--z));max-height:calc(58dvh/var(--z));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px;padding:0 12px;background:rgb(var(--fg)/.035);box-shadow:inset 0 0 0 .5px var(--line);scrollbar-width:thin;scrollbar-color:rgb(var(--fg)/.3) transparent}
+#plist::-webkit-scrollbar{width:7px}#plist::-webkit-scrollbar-thumb{background:rgb(var(--fg)/.28);border-radius:4px}
+#plist>.sub{padding:12px 0}
+#plist .pl{grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content;padding:7px 0;gap:10px}
+#plist .pn small{display:block;font-size:13px;line-height:1.3;color:var(--mute)}#plist .pn .nm{line-height:1.25}
+#plist .hc{min-width:0}.hc>span,.hearts i{flex:none}#plist .pl>.hc>span{width:18px;height:18px}#plist .pl>.hc b{font-size:17px;min-width:1.2em}
+.exp{width:36px;height:40px;border:0;background:none;padding:0;color:var(--mute);cursor:pointer;display:grid;place-items:center}.exp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s var(--E)}.exp[aria-expanded=true] svg{transform:rotate(180deg)}
+#plist .clsrow{flex-wrap:wrap;margin:2px 0 6px;animation:sIn .5s var(--E) both}
+@media(max-width:600px){#plist .av:not(:has(img)){display:none}#plist .pl{gap:8px}#plist .pl:not(:has(.av img)){grid-template-columns:max-content minmax(0,1fr) max-content max-content}
+.pl[data-k^="v-"] .av:not(:has(img)),.pl[data-k^="v-"] .hearts{display:none}.pl[data-k^="v-"]:not(:has(.av img)){grid-template-columns:minmax(0,1fr) max-content!important}}
+.nm{overflow-wrap:anywhere}
 .rm{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);font-size:14px;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer;border-radius:12px;transition:color .3s,background-color .3s}.rm:hover{color:#e5876f;background:rgb(229 135 111/.1)}.rm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#plist .pl{grid-template-columns:auto auto minmax(0,1fr) auto}
 .pl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 0}
 .ck{width:28px;height:28px;border:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(var(--fg)/.3);background:none;cursor:pointer;display:grid;place-items:center;transition:background-color .4s var(--E),box-shadow .4s var(--E)}
 .ck svg,.chk svg{width:16px;height:16px;fill:none;stroke:var(--pri-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -364,6 +376,7 @@ label input,label select{font-weight:500;color:var(--ink)}
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.bb{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;background:var(--gold);color:var(--bgc);font-size:.72em;font-weight:800;line-height:1;margin-left:.5em;vertical-align:.12em;letter-spacing:0;flex:none}.bba{margin-left:5px;font-size:12px;font-weight:600;opacity:.8}.bnt{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.bnt .seg button{min-height:42px}.bn1{display:inline-flex;align-items:center;margin:0 14px 6px 0;color:var(--ink);font-weight:600}.bn1 .bb{margin:0 7px 0 0;vertical-align:0}
 .hmod{border:0;background:none;padding:8px 0;margin:-4px 0 -8px;font-size:14px;font-weight:600;color:var(--gold);cursor:pointer;text-align:left}
 .stats>div{padding:14px 16px;border-radius:16px;background:rgb(var(--fg)/.035);box-shadow:inset 0 0 0 .5px var(--line)}
 @media(max-width:600px){.stats>div .num{font-size:22px;white-space:nowrap}}
@@ -471,8 +484,10 @@ header h1 .b3{--s:.78em;margin-left:.16em;margin-bottom:.06em}
 #toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:90;width:min(420px,92vw);transform:translateX(-50%);pointer-events:none}
 .toast{position:absolute;left:0;right:0;top:0;margin:0 auto;width:max-content;max-width:100%;background:var(--sheet);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);font-size:14px;font-weight:500;padding:11px 18px;border-radius:980px;box-shadow:0 10px 30px rgb(0 0 0/.3),inset 0 0 0 .5px var(--line);transition:transform .55s var(--E),opacity .5s var(--E),filter .5s var(--E);opacity:0;transform:translateY(-14px) scale(.96)}
 /* feuille / dialogue */
-dialog{border:0;border-radius:26px;background:var(--sheetS);will-change:transform;color:var(--ink);max-width:460px;width:92vw;max-height:88vh;overflow:auto;padding:24px;box-shadow:0 24px 80px rgb(0 0 0/.45),inset 0 0 0 .5px var(--line)}
+dialog{border:0;border-radius:26px;background:var(--sheetS);will-change:transform;color:var(--ink);max-width:460px;width:calc(92vw/var(--z));max-height:calc(90vh/var(--z));max-height:calc(90dvh/var(--z));overflow:auto;overscroll-behavior:contain;padding:24px;box-shadow:0 24px 80px rgb(0 0 0/.45),inset 0 0 0 .5px var(--line)}
 dialog::backdrop{background:transparent}
+@media(max-width:600px){nav{grid-template-columns:repeat(5,1fr)}nav button{min-width:0;padding:6px 2px!important;font-size:min(12px,calc(13.5px/var(--z)))!important}[data-fs=xl] .clr .lbl{display:none}}
+dialog.kb{border-radius:26px;padding-bottom:14px}dialog.kb textarea{min-height:0;height:104px}dialog.kb .kbh{display:none}
 dialog.enter>*:not(.grabzone){animation:sIn .55s cubic-bezier(.22,1,.36,1) both}
 dialog.enter>:nth-child(2){animation-delay:.06s}dialog.enter>:nth-child(3){animation-delay:.1s}dialog.enter>:nth-child(4){animation-delay:.14s}dialog.enter>:nth-child(5){animation-delay:.18s}dialog.enter>:nth-child(n+6){animation-delay:.22s}
 @keyframes sIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -501,6 +516,15 @@ textarea{width:100%;min-height:200px;border:0;border-radius:14px;background:rgb(
 .tvm .p{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
 .tvm .p .d{font-size:clamp(28px,3.4vw,56px)}
 .tvm .p.lose{opacity:.35;transition:opacity .8s var(--E)}
+.tp{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:18px;touch-action:manipulation;transition:background-color .5s var(--E),color .5s var(--E),opacity .8s var(--E)}
+#tv.ed .tvm .p{padding:10px 14px;margin:0 -6px}.tp:active{background:rgb(var(--fg)/.08)}#tv .tp.win{background:var(--pri);color:var(--pri-ink)}#tv .tp.win .av{color:inherit}
+#tv .lv .ic{width:52px;height:52px;font-size:24px}#tv .lv{flex:none}#tv .lv .b.sm{min-height:46px}.tvside .lv{margin-top:8px}
+#tv.ed{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.tvc{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:71;display:flex;gap:8px;align-items:stretch;justify-content:center;max-width:calc(100% - 24px);padding:8px;border-radius:980px;background:var(--barbg);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.14),var(--shadow);opacity:0;pointer-events:none;transition:opacity .9s var(--E),transform .9s var(--E)}
+#tv.ctl .tvc{opacity:1;transform:translate(-50%,0);pointer-events:auto}#tv.ed:not(.ctl) .tvx{opacity:0}
+.tvc .b{min-height:52px;white-space:nowrap}.tvc .b.on{background:var(--gold);color:var(--bgc)}.tvc .b.w{flex-direction:column;gap:0;line-height:1.2;padding:0 24px}.tvc .b small{font-size:12px;font-weight:500;opacity:.75}
+@media(max-width:700px){.tvc{flex-wrap:wrap;border-radius:26px;width:calc(100% - 24px)}.tvc .b{flex:1 1 auto;padding:0 12px;min-height:46px}.tvc .b.w{flex-basis:100%}#tv.ed{padding-bottom:calc(170px + env(safe-area-inset-bottom))}}
+body:has(#tv:not([hidden])) #scrim{z-index:75}
 .tvm .dots i{width:12px;height:12px}
 .tvside{margin-top:clamp(20px,3vw,40px);display:flex;gap:30px;flex-wrap:wrap}
 .tvx{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:71;opacity:.4;transition:opacity .4s}.tvx:hover{opacity:1}@media(hover:none){.tvx{opacity:.9}}
@@ -576,7 +600,16 @@ function closeSheet(){if(!dlg.open||dlg._closing)return;document.body.classList.
  const a=dlg.animate(mobile()?[{transform:cur},{transform:'translateY(100%)'}]:[{opacity:1,transform:'none'},{transform:'translateY(10px) scale(.98)',opacity:0}],{duration:mobile()?420:260,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
  a.onfinish=()=>{dlg.close();a.cancel();dlg._closing=false}}
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
-if(window.visualViewport){const vv=visualViewport,fit=()=>{if(!dlg.open||!mobile()){dlg.style.marginBottom='';dlg.style.maxHeight='';return}const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);dlg.style.marginBottom=kb>60?kb+'px':'';dlg.style.maxHeight=kb>60?(vv.height-12)+'px':''};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);new MutationObserver(fit).observe(dlg,{attributes:true,attributeFilter:['open']})}
+if(window.visualViewport){const vv=visualViewport;let full=vv.height,fw=innerWidth;
+ /* clavier du téléphone : la fenêtre se place juste au-dessus, jamais sous l'heure ni hors écran */
+ const fit=()=>{const st=dlg.style,a=document.activeElement;if(innerWidth!==fw){fw=innerWidth;full=vv.height}else full=Math.max(full,vv.height);
+  const kb=dlg.open&&mobile()&&vv.height<full-120&&dlg.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);dlg.classList.toggle('kb',kb);
+  if(!kb){st.top=st.bottom=st.margin=st.maxHeight='';return}
+  const z=parseFloat(getComputedStyle(document.body).zoom)||1;st.margin='0';st.bottom='auto';st.maxHeight=`calc(${Math.floor(vv.height/z)}px - env(safe-area-inset-top) - 8px)`;
+  st.top=Math.max(0,Math.floor((vv.offsetTop+vv.height)/z-dlg.offsetHeight))+'px'};
+ let raf;const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
+ vv.addEventListener('resize',go);vv.addEventListener('scroll',go);dlg.addEventListener('focusin',()=>{go();setTimeout(go,350)});dlg.addEventListener('focusout',()=>setTimeout(go,60));
+ new MutationObserver(go).observe(dlg,{attributes:true,attributeFilter:['open'],childList:true})}
 $('#pscrim').addEventListener('click',()=>closeMenu());addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)closeSheet()}});
 {let y0=null,dy=0,t0=0;dlg.addEventListener('pointerdown',e=>{if(!mobile()||!e.target.closest('.grabzone'))return;y0=e.clientY;dy=0;t0=performance.now();dlg.setPointerCapture(e.pointerId)});
@@ -606,8 +639,7 @@ function snap(){undo.push(JSON.stringify(S));if(undo.length>30)undo.shift()}
 const regList=()=>G().bank.filter(p=>G().reg[p.id]!=null);
 const entrants=()=>{const g=G();return g.t?g.t.players:regList().map(p=>({id:p.id,name:p.name,rebuys:0}))};
 const due=p=>+G().set.fee+(p.rebuys||0)*+G().set.rebuyFee;
-const autoB=n=>Math.max(n>=4?1:0,Math.round(n/5));
-const effB=()=>{const s=G().set;return s.bCount<0?autoB(regList().length):s.bCount};
+const effB=()=>{const s=G().set;return [2,3,4].includes(+s.bCount)?+s.bCount:2};
 const effPayN=()=>{const s=G().set;if(s.payN)return s.payN;return entrants().length>=16?4:3};
 function cash(){const g=G(),s=g.set,es=entrants(),n=es.length,rb=es.reduce((a,p)=>a+(p.rebuys||0),0);
  const pot=n*s.fee+rb*s.rebuyFee,house=s.houseMode==='per'?n*s.house:+s.house;
@@ -630,10 +662,13 @@ function results(){const g=G(),t=g.t;if(!t)return[];const m=cash(),over=isOver()
  return res}
 
 /* ---------- tirage ---------- */
-function draw(){const g=G(),t=g.t,alive=t.players.filter(p=>!p.out);let best=null,bs=1e9;
- for(let k=0;k<400;k++){const a=alive.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
-  let bye=null;if(a.length%2){const c=a.filter(p=>t.lastBye!==p.id);bye=c[Math.random()*c.length|0]||a[0];a.splice(a.indexOf(bye),1)}
-  let sc=0;const ms=[];for(let i=0;i<a.length;i+=2){if(t.lastOpp[a[i].id]===a[i+1].id)sc+=10;if((t.met[a[i].id]||[]).includes(a[i+1].id))sc+=1;ms.push({a:a[i].id,b:a[i+1].id,w:null})}
+/* tirage : évite l'adversaire de la ronde d'avant, puis choisit ceux qui se sont le moins affrontés. Le joueur libre est un de ceux qui l'ont été le moins souvent. */
+function draw(){const g=G(),t=g.t,alive=t.players.filter(p=>!p.out);let best=null,bs=1e9;const nb={};(t.log||[]).forEach(x=>{if(x.bye)nb[x.bye]=(nb[x.bye]||0)+1});
+ const met=(x,y)=>{const n=(t.met[x.id]||[]).filter(id=>id===y.id).length;return n*n+(t.lastOpp[x.id]===y.id?50:0)},shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ for(let k=0;k<60;k++){const a=shuf(alive.slice());let bye=null;
+  if(a.length%2){let c=a.filter(p=>t.lastBye!==p.id);if(!c.length)c=a;const mn=Math.min(...c.map(p=>nb[p.id]||0));bye=c.find(p=>(nb[p.id]||0)===mn);a.splice(a.indexOf(bye),1)}
+  for(let go=true;go;){go=false;for(let i=0;i<a.length;i+=2)for(let j=i+2;j<a.length;j+=2)for(const q of[j,j+1]){const o=met(a[i],a[i+1])+met(a[j],a[j+1]);if(!o)continue;[a[i+1],a[q]]=[a[q],a[i+1]];if(met(a[i],a[i+1])+met(a[j],a[j+1])<o)go=true;else[a[i+1],a[q]]=[a[q],a[i+1]]}}
+  let sc=0;const ms=[];for(let i=0;i<a.length;i+=2){sc+=met(a[i],a[i+1]);ms.push({a:a[i].id,b:a[i+1].id,w:null})}
   if(sc<bs){bs=sc;best={ms,bye:bye&&bye.id}}if(!sc)break}
  t.round++;t.matches=best.ms;t.bye=best.bye;t.lastBye=best.bye;
  const min=+g.set.roundMin;if(min>0){t.tLeft=min*60000;t.tRun=true;t.tEnd=Date.now()+t.tLeft}else{t.tRun=false;t.tLeft=0}}
@@ -648,7 +683,11 @@ const av=(p,lg)=>`<span class="av ${lg?'lg':''}">${ph(p.id)?`<img src="${ph(p.id
 const HRT='<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const dots=p=>{const prev=prevLives[p.id],n=Math.max(0,p.lives),lost=prev!=null&&prev>n?Math.min(prev-n,8):0,sh=Math.min(n,8);return `<span class="hearts ${n===1?'last':''}" role="img" aria-label="${n} vie${n>1?'s':''}">${('<i>'+HRT+'</i>').repeat(sh)}${('<i class="lost">'+HRT+'</i>').repeat(n>8?0:lost)}${n>8?`<b>×${n}</b>`:''}</span>`};
 const hc=n=>`<span class="hc ${n===1?'last':''}" title="${n} vie${n>1?'s':''}"><span>${HRT}</span><b>${n}</b></span>`;
-const primeTag=p=>p.bv>0?`<span class="tag">Prime ${money(p.bv)}</span>`:'';
+/* bounty : un B à côté du nom d'une tête mise à prix */
+const BB=v=>`<span class="bb" role="img" aria-label="Bounty${v?' '+money(v):''}" title="Bounty${v?' '+money(v):''}">B</span>`;
+const primeTag=p=>p.bv>0&&!p.out?BB(p.bv)+(G().set.prog?`<small class="bba">${money(p.bv)}</small>`:''):'';
+/* tirage encore possible en ronde 1, tant qu'aucun résultat n'est entré */
+const canB=t=>t.round===1&&!t.deal&&!t.elims.length&&!t.matches.some(m=>m.w)&&t.players.every(p=>p.lives===p.start);
 const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const CHEV='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 const acc=(k,title,body)=>`<div class="acc ${UI.acc[k]?'open':''}"><button data-acc="${k}" aria-expanded="${!!UI.acc[k]}">${title}${CHEV}</button><div class="accb"><div><div>${body}</div></div></div></div>`;
@@ -662,49 +701,47 @@ function addCheck(){const g=G(),q=UI.draft.trim();if(!q)return{k:'',m:''};const 
 
 /* banque : ceux du dernier tournoi, et ajout de plusieurs noms d'un coup */
 function lastIds(){const g=G(),l=g.history[g.history.length-1];return l?l.results.map(r=>r.id).filter(id=>g.bank.some(p=>p.id===id)):[]}
-function manySheet(){sheet(`<div class="d" style="font-size:30px">Ajouter à la banque</div><p class="sub" style="margin-top:8px">Un nom par ligne, avec son nombre de vies au bout si tu veux (ex. Marc 5). La classe se met toute seule. Ils ne sont pas inscrits pour ce soir, tu les coches quand ils jouent.</p><textarea id="manyT" aria-label="Noms, un par ligne" placeholder="Un nom par ligne" style="margin-top:12px;font-size:16px"></textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b" data-close>Annuler</button><button class="b w" id="manyGo">Ajouter</button></div>`)}
+function manySheet(pre){sheet(`<div class="d" style="font-size:30px">Ajouter à la banque</div><p class="sub kbh" style="margin-top:8px">Un nom par ligne, avec ses vies au bout (ex. Marc 5). La classe se met toute seule. Coche-les ensuite quand ils jouent.</p><textarea id="manyT" aria-label="Noms, un par ligne" placeholder="Un nom par ligne" style="margin-top:12px;font-size:16px">${esc(pre||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b" data-close>Annuler</button><button class="b w" id="manyGo">Ajouter</button></div>`)}
 function addMany(txt){const g=G();let n=0,dup=0,up=0;for(const l of txt.split(/[\n,;]+/)){const mm=l.match(/^(.*\D)\s+(\d{1,2})\s*$/),name=(mm?mm[1]:l).replace(/\s+/g,' ').trim().slice(0,32),lv=mm?Math.max(1,Math.min(20,+mm[2])):+g.set.defLives||3;if(!name)continue;const ex=g.bank.find(p=>nrm(p.name)===nrm(name));if(ex){if(mm&&(+ex.lives!==lv||!ex.cls)){ex.lives=lv;ex.cls=clsOf(g,lv);if(!g.t&&g.reg[ex.id]!=null)g.reg[ex.id]=lv;up++}else dup++;continue}g.bank.push({id:uid(),name,lives:lv,cls:mm?clsOf(g,lv):''});n++}
  g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(n||up)save();toast((n?n+' joueur'+(n>1?'s':'')+' dans la banque':'Aucun nouveau nom')+(up?' · '+up+' mis à jour':'')+(dup?' · '+dup+' déjà là':''))}
 
 function vJoueurs(){const LK=linked(),g=G(),reg=regList(),t=g.t,inT=id=>t&&t.players.some(p=>p.id===id),cls=g.set.classes,m=cash();
  const F=UI.filt,list=g.bank.filter(p=>fuzzy(UI.q,p.name)&&(F==='all'||(F==='in'?(t?inT(p.id):g.reg[p.id]!=null):F==='out'?!(t?inT(p.id):g.reg[p.id]!=null):p.cls===F)));
- const chk=addCheck(),sg=addSugs();
- return `<section class="card"><div class="foot"><h2 class="d">Banque de joueurs</h2>${g.bank.length?`<span class="lbl">${g.bank.length} joueur${g.bank.length>1?'s':''}</span>`:''}</div><p class="sub">${t?'Tournoi en cours. Entrer ajoute un retardataire.':'Les joueurs restent ici d’une soirée à l’autre. Coche ceux qui jouent ce soir.'}</p>
- <div class="row ed" style="margin:2px 0 14px">${!t&&lastIds().some(id=>g.reg[id]==null)?'<button class="b sm" id="sameB">Comme la dernière fois</button>':''}<button class="b sm" id="manyB">Ajouter plusieurs noms</button></div>
- <form id="addF" class="ed"><div class="row"><label class="fl"><input id="addN" placeholder=" " autocomplete="off" value="${esc(UI.draft)}"><span>Nouveau joueur</span></label><button class="b" ${chk.k==='bad'||!UI.draft.trim()?'disabled':''}>Ajouter</button></div>
- <p class="msg ${chk.k}" id="addMsg">${esc(chk.m)}</p>${sg.length?`<div class="sugs">${sg.map(s=>`<button type="button" class="chip" data-sug="${s.id}">${esc(s.name)} <span style="opacity:.6;font-weight:500">· ${esc(s.from)}</span></button>`).join('')}</div>`:''}</form>
- ${g.bank.length>5?`<div style="margin-top:6px"><label class="fl"><input id="qN" placeholder=" " autocomplete="off" value="${esc(UI.q)}"><span>Rechercher (accents et fautes acceptés)</span></label></div>
+ const chk=addCheck(),sg=addSugs(),nP=t?t.players.length:reg.length,bl=t?t.players.filter(p=>p.bv>0):reg.filter(p=>g.bounties.includes(p.id));
+ return `<section class="card"><h2 class="d">Banque de joueurs</h2><p class="sub" style="margin-bottom:10px">${g.bank.length?`${g.bank.length} joueur${g.bank.length>1?'s':''}. `:''}${t?'Tournoi en cours. Entrer ajoute un retardataire.':g.bank.length?'Coche ceux qui jouent ce soir.':''}</p>
+ ${g.bank.length>5?`<div style="margin-top:6px"><label class="fl"><input id="qN" placeholder=" " autocomplete="off" value="${esc(UI.q)}"><span>Rechercher un nom</span></label></div>
  <div class="chips">${[['all','Tous'],['in',t?'En jeu':'Inscrits'],['out','Absents'],...CLS.filter(k=>k===F||g.bank.some(p=>p.cls===k)).map(k=>[k,cn(k)])].map(([k,l])=>`<button class="chip ${F===k?'on':''}" data-filt="${k}">${l}</button>`).join('')}</div>`:''}
  <div id="plist">${list.length?list.map(p=>{const on=t?inT(p.id):g.reg[p.id]!=null,lv=t?(inT(p.id)?P(p.id).lives:p.lives):(on?g.reg[p.id]:p.lives);return `<div class="srow" data-k="p-${p.id}"><div class="sact ed"><button class="s1" data-stat="${p.id}">Fiche</button><button class="s2" data-del="${p.id}">Retirer</button></div><div class="front" data-swipe="${p.id}"><div class="pl ${on?'':'off'}">
   ${t?(on?'<span style="width:28px"></span>':`<button class="b sm ed" data-late="${p.id}">Entrer</button>`):`<button class="ck ${on?'on':''} ed" data-reg="${p.id}" role="checkbox" aria-checked="${on}" aria-label="Inscrire ${esc(p.name)}">${CHECK}</button>`}
-  ${av(p)}<span><span class="nm" data-stat="${p.id}">${esc(p.name)}</span>${LK.has(p.id)?`<button class="tag" data-unlink="${p.id}" title="Inscrit sur son téléphone. Touche pour délier.">Sur son tél.</button>`:''}${g.bounties.includes(p.id)&&on&&!t?`<span class="tag ${UI.justDrew?'pop':''}">Prime</span>`:''}</span><button class="rm ed" data-del="${p.id}" aria-label="Retirer ${esc(p.name)} de la ligue" ${t&&on?'hidden':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Retirer</span></button>
-  
-  <div class="clsrow"><select class="cls ed ${p.cls?'on':''}" data-clsel="${p.id}" aria-label="Classe de ${esc(p.name)}" ${t&&on?'disabled':''}><option value="" ${!p.cls?'selected':''}>${p.cls?'Sans classe':'Classe'}</option>${CLS.map(c=>`<option value="${c}" ${p.cls===c?'selected':''}>${cn(c)} · ${cls[c]} vie${cls[c]>1?'s':''}</option>`).join('')}</select><span class="lv">${t&&on?hc(lv):`<button class="ic ed" data-lv="${p.id}" data-d="-1" aria-label="Moins de vies">−</button>${hc(lv)}<button class="ic ed" data-lv="${p.id}" data-d="1" aria-label="Plus de vies">+</button>`}</span></div></div></div></div>`}).join(''):`<p class="sub" style="margin:8px 0 0">${g.bank.length?'Aucun joueur ne correspond.':'La banque est vide. Ajoute les noms une fois, ils resteront ici.'}</p>`}</div></section>
- ${t?'':`<section class="card ed"><h2 class="d">Têtes mises à prix</h2><p class="sub">Tirage au sort parmi les inscrits.${g.set.prog?' Prime progressive : le gagnant touche '+g.set.progPct+' % et le reste s’ajoute à sa propre tête.':' Celui qui enlève la dernière vie empoche la prime.'}</p>
- <div class="grid"><label>Nombre<select id="bCount"><option value="-1" ${g.set.bCount<0?'selected':''}>Auto (${autoB(reg.length)})</option>${[0,1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${n==g.set.bCount?'selected':''}>${n}</option>`).join('')}</select></label>
- <label>Montant chacune ($)<input id="bAmt" type="number" min="0" step="1" inputmode="numeric" value="${g.set.bAmt}"></label></div>
- <div class="row" style="margin-top:14px"><button id="bDraw" class="b" ${reg.length<2?'disabled':''}>Tirer ${effB()} prime${effB()>1?'s':''}</button>
- <span class="sub" style="margin:0">${g.bounties.filter(id=>g.reg[id]!=null).map(id=>esc(g.bank.find(p=>p.id===id)?.name)).join(' · ')||'Aucune tirée'}</span></div></section>`}
+  ${av(p)}<span class="pn"><span class="nm" data-stat="${p.id}">${esc(p.name)}</span>${LK.has(p.id)?`<button class="tag" data-unlink="${p.id}" title="Inscrit sur son téléphone. Touche pour délier.">Sur son tél.</button>`:''}${bl.some(x=>x.id===p.id)&&on&&!(t&&P(p.id).out)?BB(t?P(p.id).bv:g.set.bAmt):''}${p.cls?`<small>${cn(p.cls)}</small>`:''}</span>${hc(lv)}<button class="exp ed" data-exp="${p.id}" aria-expanded="${UI.openP===p.id}" aria-label="Modifier ${esc(p.name)}">${CHEV}</button>${UI.openP===p.id?`<div class="clsrow ed"><select class="cls ed ${p.cls?'on':''}" data-clsel="${p.id}" aria-label="Classe de ${esc(p.name)}" ${t&&on?'disabled':''}><option value="" ${!p.cls?'selected':''}>${p.cls?'Sans classe':'Classe'}</option>${CLS.map(c=>`<option value="${c}" ${p.cls===c?'selected':''}>${cn(c)} · ${cls[c]} vie${cls[c]>1?'s':''}</option>`).join('')}</select><span class="lv">${t&&on?hc(lv):`<button class="ic ed" data-lv="${p.id}" data-d="-1" aria-label="Moins de vies">−</button>${hc(lv)}<button class="ic ed" data-lv="${p.id}" data-d="1" aria-label="Plus de vies">+</button>`}</span><button class="rm ed" data-del="${p.id}" aria-label="Retirer ${esc(p.name)} de la ligue" ${t&&on?'hidden':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Retirer</span></button></div>`:''}</div></div></div>`}).join(''):`<p class="sub" style="margin:8px 0 0">${g.bank.length?'Aucun joueur ne correspond.':'La banque est vide. Ajoute les noms ci-dessous, une seule fois.'}</p>`}</div>
+ <div class="row ed" style="margin:14px 0">${!t&&lastIds().some(id=>g.reg[id]==null)?'<button class="b sm" id="sameB">Comme la dernière fois</button>':''}<button class="b sm" id="manyB">Ajouter plusieurs noms</button></div>
+ <form id="addF" class="ed"><div class="row" style="flex-wrap:nowrap"><label class="fl" style="flex:1 1 0"><input id="addN" placeholder=" " autocomplete="off" value="${esc(UI.draft)}"><span>Nouveau joueur</span></label><button class="b" ${chk.k==='bad'||!UI.draft.trim()?'disabled':''}>Ajouter</button></div>
+ <p class="msg ${chk.k}" id="addMsg">${esc(chk.m)}</p>${sg.length?`<div class="sugs">${sg.map(s=>`<button type="button" class="chip" data-sug="${s.id}">${esc(s.name)} <span style="opacity:.6;font-weight:500">· ${esc(s.from)}</span></button>`).join('')}</div>`:''}</form></section>
+ ${t&&!canB(t)?'':`<section class="card ed"><h2 class="d">Bounty ${BB()}</h2><p class="sub">Tire au sort des têtes mises à prix parmi les ${t?'joueurs du tournoi':'inscrits'}. ${g.set.prog?'Celui qui leur enlève leur dernière vie touche '+g.set.progPct+' %, le reste s’ajoute à sa propre tête.':'Celui qui leur enlève leur dernière vie gagne le montant.'}</p>
+ <div class="bnt"><div><p class="lbl" style="margin:0 0 6px">Nombre de têtes</p><div class="seg" style="display:flex">${[2,3,4].map(n=>`<button style="flex:1;justify-content:center" class="${effB()===n?'on':''}" data-bn="${n}">${n}</button>`).join('')}</div></div>
+ <label>Montant par tête ($)<input id="bAmt" type="number" min="0" step="1" inputmode="decimal" value="${g.set.bAmt}"></label></div>
+ <div class="row" style="margin-top:14px"><button id="bDraw" class="b w" ${nP<2?'disabled':''}>${bl.length?'Refaire le tirage':'Tirer les bounty'}</button>${bl.length?'<button id="bClr" class="b">Enlever</button>':''}</div>
+ <p class="sub" style="margin:12px 0 0">${nP<2?'Coche au moins 2 joueurs pour tirer.':bl.length?bl.map(p=>`<span class="bn1 ${UI.justDrew?'pop':''}">${BB()} ${esc(p.name)}</span>`).join(''):`${nP} joueurs dans le tirage.`}</p></section>`}
  <section class="card"><div class="foot"><div><span class="lbl">${t?'En jeu':'Inscrits'}</span><div class="cnt" data-odo="cnt">${t?t.players.length:reg.length}</div></div>${stack(t?t.players:reg)}</div>
  <p class="sub" style="margin:12px 0 0">Bourse estimée ${money(m.purse)} · inscription ${money(g.set.fee)}</p><p class="sub ed" style="margin:4px 0 0">La salle garde ${money(m.house)} <button class="hmod" data-house style="margin-left:6px">Modifier</button></p></section>`}
 
 /* part de la salle : se règle pour chaque tournoi, avec l'aperçu de la bourse avant d'enregistrer */
 function houseSheet(){const s=G().set;UI.hm=s.houseMode;
- sheet(`<div class="d" style="font-size:30px">Part de la salle</div><p class="sub" style="margin-top:8px">Ce que la salle garde pour ce tournoi. Le montant reste le même la prochaine fois, tant que tu ne le changes pas.</p>
+ sheet(`<div class="d" style="font-size:30px">Part de la salle</div><p class="sub kbh" style="margin-top:8px">Ce que la salle garde pour ce tournoi. Le montant reste le même la prochaine fois, tant que tu ne le changes pas.</p>
  <form id="hF"><div class="seg" style="display:flex;margin-top:14px">${[['per','Par joueur'],['fixed','Montant fixe']].map(([k,l])=>`<button type="button" style="flex:1;justify-content:center" class="${UI.hm===k?'on':''}" data-hm="${k}">${l}</button>`).join('')}</div>
  <label style="display:block;margin-top:14px"><span id="hL"></span><input id="hA" type="number" min="0" step="any" inputmode="decimal" value="${s.house}" style="margin-top:6px"></label>
  <p class="msg" id="hP" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-close>Annuler</button><button class="b w">Enregistrer</button></div></form>`);houseSync()}
 function houseSync(){const s=G().set,o=[s.houseMode,s.house],v=Math.max(0,+$('#hA').value||0);s.houseMode=UI.hm;s.house=v;const m=cash();[s.houseMode,s.house]=o;
  for(const b of $$('[data-hm]'))b.classList.toggle('on',b.dataset.hm===UI.hm);$('#hL').textContent=UI.hm==='per'?'Montant par joueur ($)':'Montant total ($)';
  const over=m.n>0&&m.house+m.bounty>m.pot;$('#hP').className='msg '+(over?'warn':'');
- $('#hP').textContent=!m.n?'Coche des joueurs pour voir la bourse.':over?`La salle et les primes dépassent les ${money(m.pot)} encaissés.`:`${m.n} joueur${m.n>1?'s':''} : la salle garde ${money(m.house)}, il reste ${money(m.purse)} à partager.`}
+ $('#hP').textContent=!m.n?'Coche des joueurs pour voir la bourse.':over?`La salle et les bounty dépassent les ${money(m.pot)} encaissés.`:`${m.n} joueur${m.n>1?'s':''} : la salle garde ${money(m.house)}, il reste ${money(m.purse)} à partager.`}
 document.addEventListener('input',e=>{if(e.target.id==='hA')houseSync()});
 document.addEventListener('submit',e=>{if(e.target.id!=='hF')return;e.preventDefault();if(RO)return;const s=G().set;s.houseMode=UI.hm;s.house=Math.max(0,+$('#hA').value||0);closeSheet();save();toast('La salle garde '+money(cash().house))});
 
 function vBourse(){const g=G(),s=g.set,m=cash(),pct=m.pct,es=entrants(),tot=pct.reduce((a,b)=>a+ +b,0);
  return `<section class="card hero"><span class="lbl">Bourse à partager</span><span class="num big" style="--n:${money(m.purse).length}" data-odo="purse">${money(m.purse)}</span>
  <div class="stats" style="margin-top:18px"><div><span class="lbl">Encaissé</span><span class="num" data-odo="pot">${money(m.pot)}</span><span class="sub">${m.n} entrées${m.rb?' · '+m.rb+' rachat'+(m.rb>1?'s':''):''}</span></div>
- <div><span class="lbl">Salle</span><span class="num" data-odo="house">${money(m.house)}</span><button class="hmod ed" data-house>Modifier</button></div><div><span class="lbl">Primes</span><span class="num" data-odo="bty">${money(m.bounty)}</span></div></div>
+ <div><span class="lbl">Salle</span><span class="num" data-odo="house">${money(m.house)}</span><button class="hmod ed" data-house>Modifier</button></div><div><span class="lbl">Bounty</span><span class="num" data-odo="bty">${money(m.bounty)}</span></div></div>
  <div style="margin-top:20px" id="pays">${m.pays.map((v,i)=>`<div class="pay"><span class="d">${i+1}<sup style="font-size:.5em">e</sup></span><div class="track"><div class="fill" style="width:${pct[0]?pct[i]/pct[0]*100:0}%"></div></div><b>${money(v)}</b></div>`).join('')}</div></section>
  <section class="card ed"><div class="foot"><h2 class="d">Caisse</h2>${m.missN?`<span class="tag warn">${m.missN} à payer · ${money(m.miss)}</span>`:es.length?`<span class="tag"><span class="chk on">${CHECK}</span> Tout est payé</span>`:''}</div>
  <div class="stats" style="margin:10px 0 12px"><div><span class="lbl">Comptant</span><span class="num" data-odo="cash">${money(m.cashIn)}</span></div><div><span class="lbl">Virement</span><span class="num" data-odo="wire">${money(m.wire)}</span></div></div>
@@ -725,7 +762,7 @@ function vBourse(){const g=G(),s=g.set,m=cash(),pct=m.pct,es=entrants(),tot=pct.
  <label>Chrono par ronde (min)<input id="roundMin" type="number" min="0" max="120" inputmode="numeric" value="${s.roundMin}"></label>
  <label>Tables / cibles<input id="tables" type="number" min="0" max="40" inputmode="numeric" value="${s.tables}"></label>
  <label>Égalité (même ronde)<select id="tie"><option value="split" ${s.tie==='split'?'selected':''}>Partager la place</option><option value="start" ${s.tie==='start'?'selected':''}>Moins de vies au départ gagne</option><option value="order" ${s.tie==='order'?'selected':''}>Ordre d'élimination</option></select></label></div>
- <div style="margin-top:8px"><label class="tg">Prime progressive<input type="checkbox" class="sw" id="prog" ${s.prog?'checked':''}></label>
+ <div style="margin-top:8px"><label class="tg">Bounty progressif<input type="checkbox" class="sw" id="prog" ${s.prog?'checked':''}></label>
  ${s.prog?`<label>Part versée au gagnant (%)<input id="progPct" type="number" min="0" max="100" inputmode="numeric" value="${s.progPct}"></label>`:''}
  <label class="tg">Annonces vocales<input type="checkbox" class="sw" id="voice" ${s.voice?'checked':''}></label></div>
  <p class="msg">Vies au rachat 0 = mêmes qu'au départ. Chrono et tables 0 = désactivés.</p>`)}</section>`}
@@ -751,20 +788,20 @@ function vRonde(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div
 
 function recap(){const g=G(),t=g.t,r=results(),m=cash(),name=S.leagues.find(l=>l.id===S.cur).name;
  const L=[`${name} · ${fdate(today())}`,`${t.players.length} joueurs · bourse ${money(m.purse)}`,''];
- r.forEach(x=>{const tot=x.prize+x.bounty;if(tot>0||x.place<=3)L.push(`${x.place}. ${x.p.name}${tot?' · '+money(tot):''}${x.bounty?' (primes '+money(x.bounty)+')':''}`)});
- const pe=t.elims.filter(e=>e.amt>0&&e.by);if(pe.length){L.push('','Primes');pe.forEach(e=>L.push(`${P(e.by).name} a éliminé ${P(e.victim).name} · ${money(e.amt)}`))}
+ r.forEach(x=>{const tot=x.prize+x.bounty;if(tot>0||x.place<=3)L.push(`${x.place}. ${x.p.name}${tot?' · '+money(tot):''}${x.bounty?' (bounty '+money(x.bounty)+')':''}`)});
+ const pe=t.elims.filter(e=>e.amt>0&&e.by);if(pe.length){L.push('','Bounty');pe.forEach(e=>L.push(`${P(e.by).name} a éliminé ${P(e.victim).name} · ${money(e.amt)}`))}
  return L.join('\n')}
 function vClass(){const g=G(),t=g.t;if(!t)return `<section class="card end"><div class="d" style="font-size:40px">Rien encore</div><p class="sub" style="margin-top:8px">La feuille de pointage s'affiche une fois le tournoi lancé. L'historique est dans Saison.</p></section>`;
  const r=results(),over=isOver(),log=(t.log||[]).concat(t.matches.map(m=>({r:t.round,a:m.a,b:m.b,w:m.w})),t.bye?[{r:t.round,bye:t.bye}]:[]),rounds=[...new Set(log.map(x=>x.r))].sort((a,b)=>a-b);
  const cell=(id,rd)=>{const m=log.find(x=>x.r===rd&&(x.a===id||x.b===id));if(m){if(!m.w)return'<span class="sc-b">·</span>';return m.w===id?'<span class="sc-w">✓</span>':'<span class="sc-l">1</span>'}return log.some(x=>x.r===rd&&x.bye===id)?'<span class="sc-b">libre</span>':''};
  return `<section class="card"><h2 class="d">Feuille de pointage</h2><p class="sub" style="margin:0">${over?'Tournoi terminé.':'Ronde '+t.round+' en cours.'} Glisse le tableau pour voir toutes les rondes.</p>
  <div class="scwrap"><table class="sc"><thead><tr><th class="stk">Joueur</th><th>Perdues</th><th>Gains</th>${rounds.map(x=>`<th>R${x}</th>`).join('')}</tr></thead><tbody>
- ${r.map(x=>{const tot=x.prize+x.bounty,n=lostOf(x.p),gt=frameTerm(x.p,x.place,over);return `<tr class="${x.place<=effPayN()?'top':''}" data-k="r-${x.p.id}"><td class="stk"><span class="pos">${x.place}${x.tied?'=':''}</span><span class="nm" data-stat="${x.p.id}" style="${x.p.out?'color:var(--mute)':''}">${esc(x.p.name)}</span>${x.p.bv>0&&!x.p.out?'<span class="tag" style="margin-left:6px">Prime</span>':''}<small class="gt ${n===0?'good':''}">${gt}${x.p.out?' · éliminé R'+x.p.outRound:''}</small></td>
+ ${r.map(x=>{const tot=x.prize+x.bounty,n=lostOf(x.p),gt=frameTerm(x.p,x.place,over);return `<tr class="${x.place<=effPayN()?'top':''}" data-k="r-${x.p.id}"><td class="stk"><span class="pos">${x.place}${x.tied?'=':''}</span><span class="nm" data-stat="${x.p.id}" style="${x.p.out?'color:var(--mute)':''}">${esc(x.p.name)}</span>${x.p.bv>0&&!x.p.out?BB(x.p.bv):''}<small class="gt ${n===0?'good':''}">${gt}${x.p.out?' · éliminé R'+x.p.outRound:''}</small></td>
  <td class="tot ${n===0?'e':''}">${n}</td><td>${tot?money(tot):'—'}</td>${rounds.map(rd=>`<td>${cell(x.p.id,rd)}</td>`).join('')}</tr>`}).join('')}
  </tbody></table></div>
  <div class="legend"><span><i class="sc-w">✓</i>Frame gagnée</span><span><i class="sc-l">1</i>Frame perdue, un cœur en moins</span><span><b style="color:var(--gold)">0</b> aucune frame perdue</span></div></section>
  <section class="card"><h2 class="d">Éliminations</h2><ul class="log">
- ${t.elims.length?t.elims.slice().reverse().map(e=>`<li><span class="lbl">R${e.round}</span>&nbsp; <b>${esc(e.by?P(e.by)?.name:'Correction')}</b> a éliminé <b>${esc(P(e.victim)?.name)}</b>${e.amt>0&&e.by?`<span class="tag">Prime ${money(e.amt)}</span>`:''}</li>`).join(''):'<li class="sub">Personne encore.</li>'}</ul></section>`}
+ ${t.elims.length?t.elims.slice().reverse().map(e=>`<li><span class="lbl">R${e.round}</span>&nbsp; <b>${esc(e.by?P(e.by)?.name:'Correction')}</b> a éliminé <b>${esc(P(e.victim)?.name)}</b>${e.amt>0&&e.by?`<span class="tag">Bounty ${money(e.amt)}</span>`:''}</li>`).join(''):'<li class="sub">Personne encore.</li>'}</ul></section>`}
 function season(){const g=G(),from=g.set.seasonStart||'0000',pts=g.set.pts,T={};
  g.history.filter(h=>h.date>=from).forEach(h=>h.results.forEach(r=>{const x=T[r.id]=T[r.id]||{id:r.id,name:r.name,pts:0,n:0,w:0,gain:0};x.name=r.name;x.n++;x.pts+=(pts[r.place-1]||0)+(+g.set.ptsPart||0);if(r.place===1)x.w++;x.gain+=r.gain}));
  return Object.values(T).sort((a,b)=>b.pts-a.pts||b.w-a.w)}
@@ -783,7 +820,7 @@ function statSheet(id,from){const g=G(),bp=g.bank.find(b=>b.id===id),tp=g.t&&g.t
   (h.elims||[]).forEach(e=>{if(e.by===id){kills++;vic[e.v]=(vic[e.v]||0)+1}if(e.v===id){deaths++;if(e.by)nem[e.by]=(nem[e.by]||0)+1}})});
  const nm=x=>{const k=Object.entries(x).sort((a,b)=>b[1]-a[1])[0];if(!k)return'—';const q=g.bank.find(b=>b.id===k[0]);return (q?q.name:'?')+' ('+k[1]+')'};
  sheet(`<div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${av(p,1)}<div><div class="d" style="font-size:34px">${esc(p.name)}</div>${bp&&bp.cls?`<span class="lbl">${cn(bp.cls)}</span>`:''}</div></div>
- <div class="stats">${[['Tournois',n],['Victoires',w],['Podiums',pod],['Éliminations',kills],['Éliminé',deaths],['Primes',money(bty)],['Gains',money(gain)]].map(([l,v])=>`<div><span class="lbl">${l}</span><span class="num" style="font-size:26px">${v}</span></div>`).join('')}</div>
+ <div class="stats">${[['Tournois',n],['Victoires',w],['Podiums',pod],['Éliminations',kills],['Éliminé',deaths],['Bounty',money(bty)],['Gains',money(gain)]].map(([l,v])=>`<div><span class="lbl">${l}</span><span class="num" style="font-size:26px">${v}</span></div>`).join('')}</div>
  <div class="stats" style="margin-top:10px"><div><span class="lbl">Bête noire</span><span style="display:block;margin-top:6px;font-weight:600">${esc(nm(nem))}</span></div><div><span class="lbl">Victime favorite</span><span style="display:block;margin-top:6px;font-weight:600">${esc(nm(vic))}</span></div></div>
  <div class="row" style="justify-content:flex-end;margin-top:18px">${bp&&!RO?`<button class="b sm" data-photo="${id}">${ph(id)?'Changer la photo':'Ajouter une photo'}</button>${ph(id)?`<button class="b sm" data-unphoto="${id}">Retirer la photo</button>`:''}<button class="b sm" data-rename="${id}">Renommer</button>${!tp?`<button class="b sm" data-del="${id}">Retirer de la ligue</button>`:''}`:''}<button class="b w sm" data-close>Fermer</button></div>`,from)}
 function histSheet(id,from){const g=G(),h=g.history.find(x=>x.id===id);if(!h)return;
@@ -800,15 +837,26 @@ function moreSheet(){const g=G(),t=g.t,a=t.players.filter(p=>!p.out);
  <button class="b" id="endT"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Annuler le tournoi (test)</button></div>
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b w sm" data-close>Fermer</button></div>`)}
 
-function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name;
+/* écran géant : le host joue directement dessus (iPad recopié sur la télé). Les commandes s'effacent après quelques secondes. */
+function tvBar(){if(RO)return'';const g=G(),t=g.t,over=isOver();let k='',main='';
+ if(!t){const n=regList().length;main=`<button class="b w" id="start" ${n<2?'disabled':''}>Lancer le tournoi<small>${n<2?'Inscris au moins 2 joueurs dans l’app':n+' joueurs'}</small></button>`}
+ else if(over){k=`<button class="b" id="undo" ${undo.length?'':'disabled'}>Annuler</button>`;main=`<button class="b w" id="endSave">Terminer et enregistrer</button>`}
+ else{const left=t.matches.filter(m=>!m.w).length;k=`<button class="b" id="undo" ${undo.length?'':'disabled'}>Annuler</button><button class="b ${UI.tvL?'on':''}" id="tvLives" aria-pressed="${!!UI.tvL}">${UI.tvL?'Terminé':'Vies'}</button>${+g.set.roundMin>0?`<button class="b" id="tPause">${t.tRun?'Pause':'Reprendre'}</button><button class="b" id="tPlus">+1 min</button>`:''}<button class="b" id="more">Options</button>`;
+  main=`<button class="b w" id="next" ${left?'disabled':''}>Ronde suivante<small>${left?`Encore ${left} match${left>1?'s':''}`:'Nouveau tirage'}</small></button>`}
+ return `<div class="tvc">${k}${main}</div>`}
+let tvT;
+function tvWake(){const tv=$('#tv');if(!tv||RO)return;tv.classList.add('ctl');clearTimeout(tvT);tvT=setTimeout(()=>{const t=G().t;if(!TV||UI.tvL||dlg.open||!t||isOver()||t.matches.every(m=>m.w)){tvWake();return}tv.classList.remove('ctl')},6000)}
+addEventListener('pointerdown',()=>{if(TV)tvWake()},true);addEventListener('pointermove',e=>{if(TV&&e.pointerType==='mouse')tvWake()},true);
+const tvLv=p=>`<span class="lv">${p.out?`<button class="b sm" data-rebuy="${p.id}">Rachat</button>`:`<button class="ic" data-adj="${p.id}" data-d="-1" aria-label="Enlever une vie à ${esc(p.name)}">−</button>${hc(p.lives)}<button class="ic" data-adj="${p.id}" data-d="1" aria-label="Ajouter une vie à ${esc(p.name)}">+</button>`}</span>`;
+function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name,ED=!RO,LV=ED&&!!UI.tvL&&t&&!isOver();
  const x='<button class="pillb tvx" id="tvOff">Quitter</button>';
  if(!t)return x+`<div class="tvh"><div><span class="lbl">${esc(name)}</span><div class="d">Inscriptions</div></div><div class="d">${regList().length}</div></div><div class="tvg">${regList().map(p=>`<div class="tvm"><div class="p"><span class="d" style="font-size:clamp(26px,3vw,46px)">${esc(p.name)}</span>${av(p)}</div></div>`).join('')}</div>`;
  const alive=t.players.filter(p=>!p.out);
  if(isOver())return x+`<div style="min-height:80vh;display:grid;place-items:center;text-align:center"><div><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late" style="display:block">${t.deal?'Entente':'Champion'} · ${esc(name)}</span><div class="d late" style="font-size:clamp(70px,13vw,220px);margin-top:12px">${t.deal?alive.map(p=>esc(p.name)).join('<br>'):esc(alive[0].name)}</div></div></div>`;
  const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0);
  return x+`<div class="tvh"><div><span class="lbl">${esc(name)} · ${alive.length} en vie</span><div class="d" data-dec="tvt">${alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round}</div></div>${+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:''}</div>
- <div class="tvg">${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id);return `<div class="p ${m.w&&m.w!==id?'lose':''}"><span><span class="d">${esc(p.name)}</span><br>${dots(p)}</span>${p.bv>0?`<span class="tag">Prime ${money(p.bv)}</span>`:av(p)}</div>`}).join('')}</div>`).join('')}</div>
- <div class="tvside">${t.bye?`<div><span class="lbl">Libre</span><div class="d" style="font-size:34px">${esc(P(t.bye).name)}</div></div>`:''}${pr.length?`<div><span class="lbl">Têtes mises à prix</span><div class="d" style="font-size:34px">${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(' · ')}</div></div>`:''}</div>`}
+ <div class="tvg">${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id);return `${ED&&!LV?`<button class="p tp ${m.w?(m.w===id?'win':'lose'):''}" data-w="${i}" data-id="${id}" aria-pressed="${m.w===id}">`:`<div class="p ${m.w&&m.w!==id?'lose':''}">`}<span><span class="d">${esc(p.name)}${primeTag(p)}</span><br>${dots(p)}</span>${LV?tvLv(p):av(p)}${ED&&!LV?'</button>':'</div>'}`}).join('')}</div>`).join('')}</div>
+ <div class="tvside">${t.bye?`<div><span class="lbl">Libre</span><div class="d" style="font-size:34px">${esc(P(t.bye).name)}</div>${LV?tvLv(P(t.bye)):''}</div>`:''}${LV?t.players.filter(p=>p.out).map(p=>`<div><span class="lbl">Éliminé</span><div class="d" style="font-size:34px">${esc(p.name)}</div>${tvLv(p)}</div>`).join(''):''}${pr.length?`<div><span class="lbl">Bounty</span><div class="d" style="font-size:34px">${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(' · ')}</div></div>`:''}</div>`}
 
 /* ---------- barre d'action : un seul bouton principal ---------- */
 const MORE='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
@@ -833,7 +881,7 @@ function decApply(){for(const el of $$('[data-dec]')){const k=el.dataset.dec,txt
  (function f(now){const p=Math.min(1,(now-t0)/D),n=Math.floor(p*txt.length);el.textContent=txt.slice(0,n)+[...txt.slice(n)].map(c=>c===' '?' ':CH[Math.random()*CH.length|0]).join('');if(p<1&&el.isConnected)requestAnimationFrame(f);else el.textContent=txt})(t0)}}
 const XF={};
 function xfApply(){for(const el of $$('[data-xf]')){const k=el.dataset.xf,st=el.dataset.st,pv=XF[k];XF[k]=st;if(pv==null||pv===st)continue;el.classList.toggle('on',pv==='1');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.toggle('on',st==='1')))}}
-function srApply(){const els=$$('#view .card, #view .srow, #view .prow, #view .pay2');let i=0;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+function srApply(){const els=$$('#view .card, #view .prow, #view .pay2');let i=0;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
  els.forEach(el=>{const r=el.getBoundingClientRect();el.classList.add('sr');if(r.top<innerHeight){el.style.setProperty('--sd',Math.min(i++,10)*.05+'s')}io.observe(el)})}
 function carApply(){const c=$('#car');if(!c)return;const f=()=>{const cx=c.getBoundingClientRect().left+c.clientWidth/2;for(const el of c.children){const r=el.getBoundingClientRect(),d=Math.min(1,Math.abs(r.left+r.width/2-cx)/(c.clientWidth*.6));el.style.transform=`scale(${1-.14*d})`;el.style.opacity=1-.5*d}};c.addEventListener('scroll',()=>requestAnimationFrame(f),{passive:true});f()}
 
@@ -847,7 +895,7 @@ function render(enter){const ae=document.activeElement,f=ae?.id,v=$('#view'),g=G
  lockUI();
  // FLIP : positions avant
  const before={};if(!enter)for(const el of v.querySelectorAll('[data-k]'))before[el.dataset.k]=el.getBoundingClientRect();
- v.innerHTML=(tab==='joueurs'?inscCard():'')+(tab==='ronde'||tab==='bourse'||tab==='classement'?meCard():'')+V[tab]();
+ const pls=enter?0:$('#plist')?.scrollTop||0;v.innerHTML=(tab==='joueurs'?inscCard():'')+(tab==='ronde'||tab==='bourse'||tab==='classement'?meCard():'')+V[tab]();if(pls&&$('#plist'))$('#plist').scrollTop=pls;
  if(!enter&&!REDUCE)for(const el of v.querySelectorAll('[data-k]')){const b=before[el.dataset.k];if(b){const a=el.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(Math.abs(dx)>1||Math.abs(dy)>1)el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.22,1,.36,1)'})}else if(Object.keys(before).length)el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'})}
  for(const b of $$('#tabs button')){b.setAttribute('aria-selected',b.dataset.t===tab);b.querySelector('.dot')?.remove()}
  const m=cash(),dotOn=!!(m.missN&&g.t&&!RO);if(dotOn)$('#tabs button[data-t=bourse]').insertAdjacentHTML('beforeend',`<i class="dot ${UI.dotOn?'':'pop'}" aria-label="Paiements manquants"></i>`);UI.dotOn=dotOn;
@@ -857,7 +905,7 @@ function render(enter){const ae=document.activeElement,f=ae?.id,v=$('#view'),g=G
  odoApply();decApply();xfApply();carApply();
  if(UI.pulse){const el=$(UI.pulse);if(el){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}UI.pulse=null}
  UI.justDrew=false;
- const tv=$('#tv');if(TV){tv.innerHTML=vTV();if(tv.hidden){tv.hidden=false;tv.classList.remove('fadein');void tv.offsetWidth;tv.classList.add('fadein')}decApply()}else tv.hidden=true;
+ const tv=$('#tv');if(TV){const y=tv.scrollTop;tv.innerHTML=vTV()+tvBar();tv.classList.toggle('ed',!RO);if(tv.hidden){UI.tvL=false;tvWake()}else tv.scrollTop=y;if(tv.hidden){tv.hidden=false;tv.classList.remove('fadein');void tv.offsetWidth;tv.classList.add('fadein')}decApply()}else tv.hidden=true;
  if(g.t){const L={};g.t.players.forEach(p=>L[p.id]=p.lives);prevLives=L}
  if(f&&$('#'+f)&&$('#'+f).tagName==='INPUT'&&!/checkbox|date/.test($('#'+f).type)){const e=$('#'+f);e.focus();try{const l=e.value.length;e.setSelectionRange(l,l)}catch(x){}}}
 addEventListener('resize',pill);
@@ -868,7 +916,7 @@ setInterval(()=>{const t=G().t;if(!t||!(+G().set.roundMin>0))return;const txt=cl
 function loseLife(id,by){const t=G().t,s=G().set,p=P(id);p.lives--;p.lost=lostOf(p)+1;
  if(p.lives<=0&&!p.out){p.lives=0;p.out=true;p.outSeq=++t.seq;p.outRound=t.round;
   const e={victim:id,by:by||null,round:t.round,amt:0,carry:0,bvOld:p.bv};
-  if(p.bv>0&&by){const X=P(by),pay=s.prog?Math.round(p.bv*s.progPct)/100:p.bv;e.amt=pay;e.carry=p.bv-pay;X.bw+=pay;X.bv+=e.carry;p.bv=0;setTimeout(()=>toast(`${X.name} empoche ${money(pay)} sur ${p.name}`),300)}
+  if(p.bv>0&&by){const X=P(by),pay=s.prog?Math.round(p.bv*s.progPct)/100:p.bv;e.amt=pay;e.carry=p.bv-pay;X.bw+=pay;X.bv+=e.carry;p.bv=0;setTimeout(()=>toast(`${X.name} gagne le bounty de ${p.name} : ${money(pay)}`),300)}
   else setTimeout(()=>toast(`${p.name} est éliminé · ${term(p.lost)}`),200);
   t.elims.push(e)}else if(!p.out)setTimeout(()=>toast(`${term(p.lost)} pour ${p.name}`),150)}
 function revive(id){const t=G().t,p=P(id);p.lost=Math.max(0,lostOf(p)-1);if(p.out){const i=t.elims.map(e=>e.victim).lastIndexOf(id);if(i>=0){const e=t.elims[i];if(e.by){const X=P(e.by);X.bw-=e.amt;X.bv-=e.carry}p.bv=e.bvOld;t.elims.splice(i,1)}p.out=false;p.outRound=null}p.lives++}
@@ -896,8 +944,8 @@ async function instUI(){const b=$('#instB');if(!b||!DESK?.install)return;let st=
  if(st==='available'){b.dataset.st=st;$('#instL').textContent='Installer comme app (Mac / PC)';b.hidden=false}
  else if(st==='installed'&&DESK.install.open){b.dataset.st=st;$('#instL').textContent='Ouvrir l’app Tournoi';b.hidden=false}else b.hidden=true}
 function classSheet(){const g=G(),c=g.set.classes,cnt=k=>g.bank.filter(p=>p.cls===k).length;
- sheet(`<div class="d" style="font-size:30px">Classes et cœurs</div><p class="sub" style="margin-top:8px">Nombre de cœurs de départ pour chaque classe. Les joueurs de la classe sont mis à jour tout de suite.</p>
- ${CLS.map(k=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto;border-top:.5px solid var(--line)"><span><span class="nm" style="font-size:20px">${cn(k)}</span><small class="lbl" style="display:block">${cnt(k)} joueur${cnt(k)>1?'s':''}</small></span><span class="lv"><button class="ic" data-clsadj="${k}" data-d="-1" aria-label="Un cœur de moins : ${cn(k)}">−</button>${hc(c[k])}<button class="ic" data-clsadj="${k}" data-d="1" aria-label="Un cœur de plus : ${cn(k)}">+</button></span></div>`).join('')}
+ sheet(`<div class="d" style="font-size:30px">Classes et cœurs</div><p class="sub" style="margin:6px 0 10px">Vies de départ. Les joueurs de la classe suivent tout de suite.</p>
+ ${CLS.map(k=>`<div class="clr"><span><span class="nm" style="cursor:default">${cn(k)}</span><small class="lbl">${cnt(k)} joueur${cnt(k)>1?'s':''}</small></span><span class="lv"><button class="ic" data-clsadj="${k}" data-d="-1" aria-label="Un cœur de moins : ${cn(k)}">−</button>${hc(c[k])}<button class="ic" data-clsadj="${k}" data-d="1" aria-label="Un cœur de plus : ${cn(k)}">+</button></span></div>`).join('')}
  <p class="msg">${g.t?'Le tournoi en cours garde ses cœurs actuels. Le changement s’applique au prochain tournoi.':''}</p>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b w" data-close>Terminé</button></div>`)}
 function openMenu(){const pop=$('#pop'),b=$('#menuB'),fs=document.documentElement.dataset.fs||'lg';let i=0;const I=()=>`style="--i:${i++}"`;
@@ -930,7 +978,8 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.fs){document.documentElement.dataset.fs=d.fs;try{localStorage.setItem('tavfs',d.fs)}catch(x){}for(const x of $$('#fsSeg button'))x.classList.toggle('on',x.dataset.fs===d.fs);fsUI();return}
  if(b.id==='theme'){const r=b.getBoundingClientRect();setTheme(r.left+r.width/2,r.top+r.height/2);return}
  if(b.id==='tvOn'){closeMenu();closeSheet();TV=true;render();try{await document.documentElement.requestFullscreen?.()}catch(x){}return}
- if(b.id==='tvOff'){TV=false;render();try{if(document.fullscreenElement)await document.exitFullscreen()}catch(x){}return}
+ if(b.id==='tvLives'){UI.tvL=!UI.tvL;render();return}
+ if(b.id==='tvOff'){TV=false;UI.tvL=false;render();try{if(document.fullscreenElement)await document.exitFullscreen()}catch(x){}return}
  if(b.id==='copyRecap'){copy(recap());return}
  if(b.id==='lockB'){closeMenu();await new Promise(r=>setTimeout(r,250));if(LOCKED){const v=await otp('Déverrouiller','Entre le code à 4 chiffres.',c=>c===S.lockCode);if(v){LOCKED=false;try{localStorage.removeItem('tavlock')}catch(x){}render();toast('Déverrouillé')}return}
   else{if(!S.lockCode){const v=await otp('Choisis un code','4 chiffres pour verrouiller cet appareil pendant la soirée.');if(!v)return;S.lockCode=v;save()}
@@ -944,10 +993,11 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.del){closeSwipes();const p=g.bank.find(x=>x.id===d.del);if(g.t&&g.t.players.some(x=>x.id===p.id)){toast(`${p.name} joue en ce moment`);return}if(await ask(`Retirer ${p.name} de cette ligue? Son historique reste dans la saison.`,'Retirer')){g.bank=g.bank.filter(x=>x.id!==p.id);delete g.reg[p.id];save()}return}
  if(d.delhist){if(await ask('Supprimer ce tournoi de l’historique? Les points de saison seront recalculés.','Supprimer')){g.history=g.history.filter(h=>h.id!==d.delhist);save()}return}
  if(d.sug){const s=addSugs().find(x=>x.id===d.sug);if(!s)return;const lv=s.lives||+g.set.defLives||3;g.bank.push({id:s.id,name:s.name,lives:lv,cls:s.cls||''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(!g.t)g.reg[s.id]=lv;UI.draft='';UI.pulse=`[data-k="p-${s.id}"] .av`;save();toast(`${s.name} ajouté`);return}
+ if(d.exp){UI.openP=UI.openP===d.exp?null:d.exp;render();if(UI.openP){const L=$('#plist'),r=$(`[data-k="p-${d.exp}"]`);if(L&&r){const o=r.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom;if(o>0)L.scrollBy({top:o/(parseFloat(getComputedStyle(document.body).zoom)||1)+8,behavior:'smooth'})}}return}
  if(d.house!=null){if(!RO)houseSheet();return}
  if(d.hm){UI.hm=d.hm;houseSync();return}
  if(b.id==='sameB'){let n=0;for(const id of lastIds())if(g.reg[id]==null){g.reg[id]=g.bank.find(p=>p.id===id).lives;n++}save();toast(n+' joueur'+(n>1?'s':'')+' coché'+(n>1?'s':''));return}
- if(b.id==='manyB'){manySheet();setTimeout(()=>$('#manyT')?.focus(),80);return}
+ if(b.id==='manyB'){manySheet();if(!mobile())setTimeout(()=>$('#manyT')?.focus(),80);return}
  if(b.id==='manyGo'){const v=$('#manyT').value;closeSheet();addMany(v);return}
  if(d.reg){const on=g.reg[d.reg]==null;if(on)g.reg[d.reg]=g.bank.find(p=>p.id===d.reg).lives;else delete g.reg[d.reg];UI.pulse=on?`[data-k="p-${d.reg}"] .ck`:null;save();return}
  if(d.cyc){const p=g.bank.find(x=>x.id===d.cyc),o=['',...CLS];p.cls=o[(o.indexOf(p.cls)+1)%o.length];UI.pulse=`[data-k="p-${p.id}"] .cls`;if(p.cls){p.lives=+g.set.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}save();return}
@@ -955,7 +1005,9 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.late){const p=g.bank.find(x=>x.id===d.late);snap();g.t.players.push({id:p.id,name:p.name,lives:p.lives,start:p.lives,bounty:false,bv:0,bw:0,out:false,outSeq:0,rebuys:0});save();toast(`${p.name} entre au prochain tirage`);return}
  if(d.pay){const was=g.pay[d.pay];if(was===d.m)delete g.pay[d.pay];else g.pay[d.pay]=d.m;UI.pulse=was===d.m?null:`[data-k="c-${d.pay}"] .seg`;save();return}
  if(d.rebuy){const p=P(d.rebuy);if(!await ask(`Rachat pour ${p.name} à ${money(g.set.rebuyFee)}?`,'Rachat'))return;snap();p.out=false;p.outRound=null;p.lives=+g.set.rebuyLives||p.start;p.rebuys=(p.rebuys||0)+1;if(g.pay[p.id])delete g.pay[p.id];UI.pulse=`[data-k="v-${p.id}"] .av`;save();toast(`${p.name} revient avec ${p.lives} vies`);return}
- if(b.id==='bDraw'){const ids=regList().map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}g.bounties=ids.slice(0,Math.min(effB(),ids.length));UI.justDrew=true;save();toast(g.bounties.length?'Primes tirées':'Aucune prime');return}
+ if(d.bn){g.set.bCount=+d.bn;save();return}
+ if(b.id==='bDraw'||b.id==='bClr'){const t=g.t;if(t&&!canB(t))return;if(t)snap();const ids=b.id==='bClr'?[]:(t?t.players:regList()).map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
+  g.bounties=ids.slice(0,effB());if(t)t.players.forEach(p=>{p.bounty=g.bounties.includes(p.id);p.bv=p.bounty?+g.set.bAmt:0});UI.justDrew=true;save();toast(g.bounties.length?g.bounties.length+' bounty tirés':'Bounty enlevés');return}
  if(b.id==='start'){const ps=regList().map(p=>{const bo=g.bounties.includes(p.id);return{id:p.id,name:p.name,lives:g.reg[p.id],start:g.reg[p.id],bounty:bo,bv:bo?+g.set.bAmt:0,bw:0,out:false,outSeq:0,rebuys:0}});
   g.t={players:ps,round:0,matches:[],bye:null,lastBye:null,lastOpp:{},met:{},elims:[],seq:0,deal:false};undo=[];prevLives={};draw();tab='ronde';save();render(true);announce();return}
  if(b.id==='discard'){if(await ask('C’était un test ou le tournoi est annulé? Il ne sera pas ajouté à la saison et les joueurs restent dans la ligue.','Ne pas enregistrer')){finishTournament(false);tab='joueurs';save();render(true);toast('Tournoi fermé sans enregistrer')}return}
@@ -979,7 +1031,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='addF')return;e.preventD
  const id=uid(),lv=+g.set.defLives||3;g.bank.push({id,name:n,lives:lv,cls:''});g.bank.sort((a,b)=>a.name.localeCompare(b.name,'fr'));if(!g.t)g.reg[id]=lv;UI.draft='';UI.pulse=`[data-k="p-${id}"] .av`;save();$('#addN')?.focus()});
 const NUMS=['fee','house','bAmt','defLives','rebuyFee','rebuyLives','roundMin','tables','progPct','ptsPart'];
 function setField(el){const g=G(),s=g.set;
- if(NUMS.includes(el.id)){s[el.id]=Math.max(0,+el.value||0);return true}
+ if(NUMS.includes(el.id)){s[el.id]=Math.max(0,+el.value||0);if(el.id==='bAmt'&&g.t&&canB(g.t))g.t.players.forEach(p=>{if(p.bounty)p.bv=s.bAmt});return true}
  if(el.dataset.pct!=null){(effPayN()==4?s.p4:s.p3)[+el.dataset.pct]=Math.max(0,+el.value||0);return true}
  if(el.dataset.pts!=null){s.pts[+el.dataset.pts]=Math.max(0,+el.value||0);return true}
  if(el.dataset.clsv){s.classes[el.dataset.clsv]=Math.max(1,+el.value||1);g.bank.forEach(p=>{if(p.cls===el.dataset.clsv){p.lives=s.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}});return true}
@@ -994,7 +1046,7 @@ document.addEventListener('change',async e=>{const el=e.target;if(el.id==='fsSel
   else{S.cur=v;undo=[];prevLives={};save();render(true)}return}
  if(el.dataset.clsel){const p=g.bank.find(x=>x.id===el.dataset.clsel);p.cls=el.value;if(p.cls){p.lives=+s.classes[p.cls];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}UI.pulse=`[data-k="p-${p.id}"] .hc`;save();if(p.cls)toast(`${p.name} : ${cn(p.cls)}, ${p.lives} vie${p.lives>1?'s':''}`);return}
  if(el.type==='number'){if(el.value==='')el.value=0;if(setField(el))save();return}
- if(el.id==='payN'||el.id==='bCount'){s[el.id]=+el.value;save()}else if(el.id==='houseMode'||el.id==='tie'){s[el.id]=el.value;save()}
+ if(el.id==='payN'){s[el.id]=+el.value;save()}else if(el.id==='houseMode'||el.id==='tie'){s[el.id]=el.value;save()}
  else if(el.id==='prog'||el.id==='voice'){s[el.id]=el.checked;save();if(el.id==='voice'&&el.checked)say('Annonces activées')}
  else if(el.id==='seasonStart'){s.seasonStart=el.value;save()}});
 
@@ -1183,6 +1235,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('#rHost,#rGuest,#
 window.TAUTH?.onChange(()=>render());
 addEventListener('tav:lost',()=>{toast('Ton code n’est plus valide');render();roleScreen()});
 if(window.TAUTH&&!window.TAUTH.role())roleScreen();
+/* lien #noms=… : ouvre « Ajouter à la banque » déjà rempli, une fois connecté en host */
+{let NM='';const rd=()=>{const m=location.hash.match(/^#noms=([\w\-]+)$/);if(m){try{NM=new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).slice(0,4000);sessionStorage.setItem('tavnoms',NM)}catch(e){}history.replaceState(null,'',location.pathname+location.search)}};
+ try{NM=sessionStorage.getItem('tavnoms')||''}catch(e){}rd();addEventListener('hashchange',rd);
+ setInterval(()=>{if(!NM||!ready||RO||!window.TAUTH?.isHost()||$('#role')||$('#splash')||dlg.open)return;const t=NM;NM='';try{sessionStorage.removeItem('tavnoms')}catch(e){}goTab('joueurs');setTimeout(()=>manySheet(t),500)},400)}
 /* ---------- app de bureau ---------- */
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  const sq=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
