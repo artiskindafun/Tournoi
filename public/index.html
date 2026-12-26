@@ -258,6 +258,7 @@ nav button .dot{position:absolute;top:8px;right:calc(50% - 16px);width:7px;heigh
 <div id="pop" role="dialog" aria-label="Menu" hidden></div><button class="pillb" id="menuB" style="margin-left:auto" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
 </div><span class="rot" id="roTag" hidden>Lecture seule</span>
 <h1 class="d" id="bigT">Tournoi<span class="b3 rollb" aria-hidden="true"><canvas data-ball="rouge"></canvas></span></h1>
+<button class="b w ed fsb" data-tvon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Plein écran</button>
 </header>
 <div class="wrap stage" style="position:sticky;top:0;z-index:20"><nav id="tabs" role="tablist"><i class="npill" id="npill" aria-hidden="true"></i>
 <button data-t="joueurs" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><g class="p2"><circle cx="16.2" cy="8.6" r="2.5"/><path d="M13 19c.4-2.9 1.6-4.4 3.2-4.4s2.8 1.5 3.2 4.4"/></g><g class="p1"><circle cx="9" cy="8" r="3"/><path d="M4.4 19.6c.5-3.6 2.2-5.6 4.6-5.6s4.1 2 4.6 5.6"/></g><circle class="bl" cx="20.6" cy="19.4" r="1.35"/></svg><span>Joueurs</span></button><button data-t="bourse" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 18.6c0 1.1 3.1 2 7 2s7-.9 7-2M5 15.6v3M19 15.6v3"/><g class="coin"><circle cx="12" cy="8.2" r="4.6"/><circle class="bl" cx="12" cy="8.2" r="1.35"/></g></svg><span>Bourse</span></button><button data-t="ronde" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path class="cue" d="M3.2 20.8 12.6 11.4"/><circle class="bl" cx="16.4" cy="7.6" r="2.7"/></svg><span>En cours</span></button><button data-t="classement" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.6h18"/><rect class="k2" x="4" y="13.2" width="5" height="7.4" rx="1.2"/><rect class="k1" x="9.5" y="9.4" width="5" height="11.2" rx="1.2"/><rect class="k3" x="15" y="15.4" width="5" height="5.2" rx="1.2"/><circle class="bl" cx="12" cy="6.6" r="1.35"/></svg><span>Résultats</span></button><button data-t="saison" role="tab"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.8"/><path class="arc" d="M6 15.6 12 7.6l6.6 8.4"/><circle class="bl" cx="6" cy="15.6" r="1.5"/></svg><span>Saison</span></button>
@@ -508,7 +509,9 @@ textarea{width:100%;min-height:200px;border:0;border-radius:14px;background:rgb(
 /* le contenu qui défile ne passe jamais sous l'heure et la batterie */
 #tv::before,#role::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bgc);z-index:1;pointer-events:none}
 #tv.fadein{animation:fin .8s var(--E) both}@keyframes fin{from{opacity:0}to{opacity:1}}
-.tvh{flex:none;display:flex;align-items:baseline;gap:clamp(10px,1.6vw,22px);padding-right:96px;white-space:nowrap}
+.tvh{flex:none;display:flex;align-items:baseline;gap:clamp(10px,1.6vw,22px);white-space:nowrap}#tv #tvOff{margin-left:auto;align-self:center;min-height:50px;padding:0 22px;font-size:17px;flex:none}#tv .clk+#tvOff{margin-left:0}
+.tvi{font-size:clamp(17px,3vmin,30px);font-weight:600;color:var(--gold);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fsb{width:100%;min-height:62px!important;margin-top:16px;font-size:20px!important;font-weight:700!important}.fsb svg{width:24px;height:24px}
 .tvh .d{font-size:clamp(26px,6vmin,64px)}.tvh .lbl{font-size:clamp(13px,2vmin,20px);overflow:hidden;text-overflow:ellipsis}
 #tv .clk{margin-left:auto;font-size:clamp(28px,7vmin,76px)}
 .tvg{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}
@@ -519,19 +522,20 @@ textarea{width:100%;min-height:200px;border:0;border-radius:14px;background:rgb(
 .wk.on{color:var(--pri);background:var(--pri-ink);box-shadow:none}.wk.no{box-shadow:none;padding-inline:.3em;color:inherit}#tv .wk{font-size:max(11px,.4em)}
 .tn{display:block;font-size:1em;line-height:1.12;white-space:nowrap}.tw{display:inline-block;white-space:nowrap}
 .tvm .hearts{display:flex;flex-wrap:nowrap;gap:.09em;height:.6em;margin-top:.08em}#tv .tvm .hearts i{width:.54em;height:.54em}#tv .tvm .hearts b{font-size:.5em}
-.tvs{flex:none;height:64px;display:flex;align-items:center;overflow:hidden;transition:opacity .7s var(--E)}.tvs>.tw{font-size:clamp(15px,2.8vmin,28px);font-weight:600}.tvs .tw>span{margin-right:1.6em}.tvs i{font-style:normal;font-weight:500;color:var(--mute);margin-right:.5em}
-#tv.ed.ctl .tvs{opacity:0}
+.tvs{flex:none;display:flex;align-items:center;gap:16px}.tvf{flex:1 1 0;min-width:0;overflow:hidden}.tvf>.tw{font-size:clamp(15px,2.8vmin,28px);font-weight:600}.tvf .tw>span{margin-right:1.4em}.tvf i{font-style:normal;font-weight:500;color:var(--mute);margin-right:.5em}.tvf:not(:has(span span)){flex:0 0 0}
+.tvg[data-mk] .tvm{padding:0}#tv .tvg[data-mk] .tp{height:100%}
+.tck{display:grid;place-items:center;width:1em;height:1em;border-radius:50%;box-shadow:inset 0 0 0 max(1.5px,.05em) rgb(var(--fg)/.35)}.tck svg{width:.62em;height:.62em;fill:none;stroke:var(--pri);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}.win .tck{background:var(--pri-ink);box-shadow:none}.win .tck svg{opacity:1}
 .tvw{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.tvn{width:100%;margin-top:10px}.tvn .tn{line-height:1.3}
 .tvm .p.lose{opacity:.5;transition:opacity .8s var(--E)}
 .tp{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:min(18px,.6em);touch-action:manipulation;transition:background-color .5s var(--E),color .5s var(--E),opacity .8s var(--E)}
 .tp:active{background:rgb(var(--fg)/.08)}#tv .tp.win{background:var(--pri);color:var(--pri-ink)}#tv .tp.win .av{color:inherit}
-.tvc{position:fixed;left:50%;bottom:calc(var(--tp) - 2px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:71;display:flex;gap:8px;align-items:stretch;justify-content:center;max-width:calc(100% - 24px);padding:8px;border-radius:980px;background:var(--barbg);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.14),var(--shadow);opacity:0;pointer-events:none;transition:opacity .9s var(--E),transform .9s var(--E)}
-#tv.ctl .tvc{opacity:1;transform:translate(-50%,0);pointer-events:auto}#tv.ed:not(.ctl) .tvx{opacity:0}
-.tvc .b{min-height:52px;white-space:nowrap}.tvc .b.on{background:var(--gold);color:var(--bgc)}.tvc .b.w{flex-direction:column;gap:0;line-height:1.2;padding:0 24px}.tvc .b small{font-size:12px;font-weight:500;opacity:.75}
-@media(max-width:700px){#tv .wk:not(.on):not(.no){display:none}.tvc{flex-wrap:wrap;border-radius:26px;width:calc(100% - 24px)}.tvc .b{flex:1 1 auto;padding:0 12px;min-height:46px}.tvc .b.w{flex-basis:100%}#tv.ed .tvs{height:122px}}
+.tvc{display:flex;gap:10px;align-items:stretch;margin-left:auto;flex:none;max-width:100%}
+#tv .tvc .b{min-height:60px;padding:0 20px;font-size:17px;white-space:nowrap}#tv .tvc .b.w{font-size:20px;padding:0 30px;font-weight:700}#tv .tvc .b.w:disabled{opacity:1;background:rgb(var(--fg)/.1);color:var(--mute)}
+#tv .go{animation:goP 2.8s ease-in-out infinite}@keyframes goP{0%,100%{box-shadow:0 0 0 0 rgb(var(--fg)/0)}50%{box-shadow:0 0 0 7px rgb(var(--fg)/.2)}}
+@media(max-width:700px){#tv .wk:not(.on):not(.no){display:none}.tvs{flex-direction:column;align-items:stretch;gap:6px}.tvc{flex-wrap:wrap;margin:0;width:100%}#tv .tvc .b{flex:1 1 auto;padding:0 10px;min-height:48px;font-size:15px}#tv .tvc .b.w{flex-basis:100%;font-size:18px;min-height:56px}.tvh{flex-wrap:wrap}.tvi{order:5;flex-basis:100%;white-space:normal}}
 body:has(#tv:not([hidden])) #scrim{z-index:75}
 .tvside{margin-top:clamp(20px,3vw,40px);display:flex;gap:30px;flex-wrap:wrap}
-.tvx{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:71;opacity:.4;transition:opacity .4s}.tvx:hover{opacity:1}@media(hover:none){.tvx{opacity:.9}}
+
 </style>
 <div id="scrim" aria-hidden="true"></div><div id="pscrim" aria-hidden="true"></div>
 <div id="abar"></div>
@@ -845,36 +849,34 @@ function moreSheet(){const g=G(),t=g.t,a=t.players.filter(p=>!p.out);
  ${t.players.some(p=>p.out)?`<p class="lbl" style="margin:18px 0 8px">Rachat d’un joueur éliminé</p><div class="chips" style="flex-wrap:wrap">${t.players.filter(p=>p.out).map(p=>`<button class="chip" data-rebuy="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''}
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b w sm" data-close>Fermer</button></div>`)}
 
-/* écran géant : le host joue directement dessus (iPad recopié sur la télé). Les commandes s'effacent après quelques secondes. */
-function tvBar(){if(RO)return'';const g=G(),t=g.t,over=isOver();let k='',main='';
- if(!t){const n=regList().length;main=`<button class="b w" id="start" ${n<2?'disabled':''}>Lancer le tournoi<small>${n<2?'Inscris au moins 2 joueurs dans l’app':n+' joueurs'}</small></button>`}
- else if(over){k=`<button class="b" id="undo" ${undo.length?'':'disabled'}>Annuler</button>`;main=`<button class="b w" id="endSave">Terminer et enregistrer</button>`}
- else{const left=t.matches.filter(m=>!m.w).length;k=`<button class="b" id="undo" ${undo.length?'':'disabled'}>Annuler</button>${+g.set.roundMin>0?`<button class="b" id="tPause">${t.tRun?'Pause':'Reprendre'}</button><button class="b" id="tPlus">+1 min</button>`:''}<button class="b" id="more">Options</button>`;
-  main=`<button class="b w" id="next" ${left?'disabled':''}>Ronde suivante<small>${left?`Encore ${left} match${left>1?'s':''}`:'Nouveau tirage'}</small></button>`}
- return `<div class="tvc">${k}${main}</div>`}
-let tvT;
-function tvWake(){const tv=$('#tv');if(!tv||RO)return;tv.classList.add('ctl');clearTimeout(tvT);tvT=setTimeout(()=>{const t=G().t;if(!TV||dlg.open||!t||isOver()||t.matches.every(m=>m.w)){tvWake();return}tv.classList.remove('ctl')},6000)}
-addEventListener('pointerdown',()=>{if(TV)tvWake()},true);addEventListener('pointermove',e=>{if(TV&&e.pointerType==='mouse')tvWake()},true);
+/* plein écran : pensé pour quelqu'un qui n'est pas à l'aise avec la technologie. Une consigne à la fois, de gros boutons toujours visibles, tout se fait ici du choix des joueurs au champion. */
+function tvBar(){if(RO)return'';const g=G(),t=g.t,un=`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`;
+ if(!t){const n=regList().length,bn=g.bounties.filter(id=>g.reg[id]!=null).length;if(!g.bank.length)return'';
+  return `<div class="tvc">${lastIds().some(id=>g.reg[id]==null)?'<button class="b" id="sameB">Mêmes que la dernière fois</button>':''}<button class="b" id="${bn?'bClr':'bDraw'}" ${n<2?'disabled':''}>${bn?'Enlever les bounty':'Tirer '+effB()+' bounty'}</button><button class="b w ${n<2?'':'go'}" id="start" ${n<2?'disabled':''}>Commencer le tournoi</button></div>`}
+ if(isOver())return `<div class="tvc">${un}<button class="b w go" id="endSave">Terminer et garder les résultats</button></div>`;
+ const left=t.matches.filter(m=>!m.w).length;
+ return `<div class="tvc">${un}${+g.set.roundMin>0?`<button class="b" id="tPause">${t.tRun?'Arrêter le temps':'Repartir le temps'}</button>`:''}<button class="b" id="more">Autres options</button><button class="b w ${left?'':'go'}" id="next" ${left?'disabled':''}>${left?`Encore ${left} match${left>1?'s':''}`:'Ronde suivante'}</button></div>`}
+
 /* tout le tournoi tient sur l'écran, sans défiler : fitTV choisit les colonnes et la plus grande taille possible */
 function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name,ED=!RO;
- const x='<button class="pillb tvx" id="tvOff">Quitter</button>',nm=(p,b)=>`<span class="tn d"><span class="tw">${esc(p.name)}${b||''}</span></span>`;
- const hd=(l,ti,r)=>`<div class="tvh"><div class="d" data-dec="tvt">${ti}</div><span class="lbl">${l}</span>${r||''}</div>`;
- if(!t){const L=regList();return x+hd(esc(name)+' · '+L.length+' inscrit'+(L.length>1?'s':''),'Inscriptions')+`<div class="tvg" data-rows="1">${L.map(p=>`<div class="tvm"><div class="p">${nm(p)}</div></div>`).join('')}</div><div class="tvs"></div>`}
+ const nm=(p,b)=>`<span class="tn d"><span class="tw">${esc(p.name)}${b||''}</span></span>`,foot=i=>`<div class="tvs"><span class="tvf"><span class="tw">${i||''}</span></span>${tvBar()}</div>`;
+ const hd=(ti,say,clk)=>`<div class="tvh"><div class="d" data-dec="tvt">${ti}</div><span class="tvi">${say}</span>${clk||''}<button class="b" id="tvOff">Sortir</button></div>`;
+ if(!t){const L=ED?g.bank:regList(),n=regList().length;
+  if(!L.length)return hd('Tournoi',ED?'La banque est vide. Touche Sortir et ajoute des joueurs.':'Le tournoi va commencer.')+'<div class="tvw"></div>'+foot();
+  return hd(ED?'Qui joue?':'Inscriptions',ED?(n?`${n} choisi${n>1?'s':''}${n>1?'. Ensuite, touche « Commencer »':''}`:'Touche le nom de chaque joueur présent'):`${n} joueur${n>1?'s':''}`)+`<div class="tvg" data-rows="1" ${ED?'data-mk="1"':''}>${L.map(p=>{const on=g.reg[p.id]!=null,b=on&&g.bounties.includes(p.id)?BB(g.set.bAmt):'';return `<div class="tvm">${ED?`<button class="p tp ${on?'win':''}" data-reg="${p.id}" role="checkbox" aria-checked="${on}">${nm(p,b)}<span class="tck">${CHECK}</span></button>`:`<div class="p">${nm(p,b)}</div>`}</div>`}).join('')}</div>`+foot()}
  const alive=t.players.filter(p=>!p.out);
- if(isOver())return x+`<div class="tvw"><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><span class="lbl late">${t.deal?'Entente':'Champion'} · ${esc(name)}</span><div class="tvn late">${alive.map(p=>nm(p)).join('')}</div></div><div class="tvs"></div>`;
- const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0),clk=+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:'';
- const head=hd(`${esc(name)} · ${alive.length} en vie${ED?' · Touche le gagnant de chaque match':''}`,alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round,clk);
- return x+head+`<div class="tvg" data-rows="2" ${nT>0?'data-tb="1"':''}>${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl tbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id),c=m.w?(m.w===id?'win':'lose'):'',b=`<span class="tl">${nm(p,primeTag(p))}${dots(p)}</span>${WK(m,id,ED)}`;return ED?`<button class="p tp ${c}" data-w="${i}" data-id="${id}" aria-pressed="${m.w===id}">${b}</button>`:`<div class="p ${c}">${b}</div>`}).join('')}</div>`).join('')}</div>
- <div class="tvs"><span class="tw">${t.bye?`<span><i>Libre</i>${esc(P(t.bye).name)}</span>`:''}${pr.length?`<span><i>Bounty</i>${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(', ')}</span>`:''}</span></div>`}
+ if(isOver())return hd(t.deal?'Entente':'Champion',esc(name))+`<div class="tvw"><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><div class="tvn late">${alive.map(p=>nm(p)).join('')}</div></div>`+foot();
+ const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0),left=t.matches.some(m=>!m.w);
+ return hd(alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round,ED?(left?'Touche le nom de celui qui a gagné':'C’est fini. Touche « Ronde suivante »'):`${alive.length} en vie`,+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:'')+`<div class="tvg" data-rows="2" ${nT>0?'data-tb="1"':''}>${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl tbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id),c=m.w?(m.w===id?'win':'lose'):'',b=`<span class="tl">${nm(p,primeTag(p))}${dots(p)}</span>${WK(m,id,ED)}`;return ED?`<button class="p tp ${c}" data-w="${i}" data-id="${id}" aria-pressed="${m.w===id}">${b}</button>`:`<div class="p ${c}">${b}</div>`}).join('')}</div>`).join('')}</div>`+foot((t.bye?`<span><i>Libre</i>${esc(P(t.bye).name)}</span>`:'')+(pr.length&&!ED?`<span><i>Bounty</i>${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(', ')}</span>`:''))}
 function fitTV(){const tv=$('#tv');if(!TV||tv.hidden)return;const w100=el=>{el.style.fontSize='100px';const w=el.firstElementChild.offsetWidth;el.style.fontSize='';return w||1};
- const s=tv.querySelector('.tvs>.tw');if(s){const W=s.parentElement.clientWidth;s.style.fontSize='';const w=s.offsetWidth;if(w>W)s.style.fontSize=Math.max(11,parseFloat(getComputedStyle(s).fontSize)*W/w*.98)+'px'}
+ const s=tv.querySelector('.tvf>.tw');if(s){const W=s.parentElement.clientWidth;s.style.fontSize='';const w=s.offsetWidth;if(w>W)s.style.fontSize=Math.max(11,parseFloat(getComputedStyle(s).fontSize)*W/w*.98)+'px'}
  const ch=tv.querySelector('.tvn');if(ch){const N=[...ch.children],W=ch.clientWidth,H=tv.clientHeight*.44/N.length/1.3;for(const n of N){const w=w100(n);n.style.fontSize=Math.min(220,H,W/w*98)+'px'}return}
  const gr=tv.querySelector('.tvg');if(!gr||!gr.children.length)return;
  const names=[...gr.querySelectorAll('.tn')],ws=names.map(w100),mx=Math.max(...ws),n=gr.children.length,W=gr.clientWidth,H=gr.clientHeight,rows=+gr.dataset.rows,tb=!!gr.dataset.tb;
  let best={f:0};const gp=Math.max(6,Math.min(20,Math.min(W,H)*.018));
  for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gp*(c-1))/c,chh=(H-gp*(r-1))/r;
   /* hauteur d'une carte en em : marges, puis par joueur le nom, les coeurs et l'espace */
-  const em=.7+(tb?.75:0)+rows*(rows===2?2.14:1.35),fh=chh/em,fw=cw/(mx*.8/100+(rows===2?3.7:1.6)),f=Math.min(fh,fw,84);if(f>best.f+.3)best={f,c,cw}}
+  const em=.7+(tb?.75:0)+rows*(rows===2?2.14:1.35),fh=chh/em,fw=cw/(mx*.8/100+(rows===2?3.7:gr.dataset.mk?3:1.6)),f=Math.min(fh,fw,84);if(f>best.f+.3)best={f,c,cw}}
  const f=Math.max(9,best.f);gr.style.gridTemplateColumns=`repeat(${best.c||1},minmax(0,1fr))`;gr.style.gap=gp+'px';gr.style.fontSize=f+'px';
  names.forEach((el,i)=>{const av=el.clientWidth;if(ws[i]*f/100>av)el.style.fontSize=av/ws[i]*99+'px'})}
 {let r;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(fitTV)};addEventListener('resize',go);document.addEventListener('fullscreenchange',()=>{go();setTimeout(go,400)});document.fonts?.ready.then(go)}
@@ -926,7 +928,7 @@ function render(enter){const ae=document.activeElement,f=ae?.id,v=$('#view'),g=G
  odoApply();decApply();xfApply();carApply();
  if(UI.pulse){const el=$(UI.pulse);if(el){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}UI.pulse=null}
  UI.justDrew=false;
- const tv=$('#tv');if(TV){const y=tv.scrollTop;tv.innerHTML=vTV()+tvBar();tv.classList.toggle('ed',!RO);if(tv.hidden)tvWake();else tv.scrollTop=y;if(tv.hidden){tv.hidden=false;tv.classList.remove('fadein');void tv.offsetWidth;tv.classList.add('fadein')}fitTV();decApply()}else tv.hidden=true;
+ const tv=$('#tv');if(TV){tv.innerHTML=vTV();tv.classList.toggle('ed',!RO);if(tv.hidden){tv.hidden=false;tv.classList.remove('fadein');void tv.offsetWidth;tv.classList.add('fadein')}fitTV();decApply()}else tv.hidden=true;
  if(g.t){const L={};g.t.players.forEach(p=>L[p.id]=p.lives);prevLives=L}
  if(f&&$('#'+f)&&$('#'+f).tagName==='INPUT'&&!/checkbox|date/.test($('#'+f).type)){const e=$('#'+f);e.focus();try{const l=e.value.length;e.setSelectionRange(l,l)}catch(x){}}}
 addEventListener('resize',pill);
@@ -998,7 +1000,7 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.clsadj&&!RO){const g=G(),k=d.clsadj,s=g.set;s.classes[k]=Math.max(1,Math.min(20,+s.classes[k]+ +d.d));g.bank.forEach(p=>{if(p.cls===k){p.lives=s.classes[k];if(g.reg[p.id]!=null)g.reg[p.id]=p.lives}});save();classSheet();const el=$(`[data-clsadj="${k}"][data-d="${d.d}"]`)?.parentElement?.querySelector('.hc');if(el){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}return}
  if(d.fs){document.documentElement.dataset.fs=d.fs;try{localStorage.setItem('tavfs',d.fs)}catch(x){}for(const x of $$('#fsSeg button'))x.classList.toggle('on',x.dataset.fs===d.fs);fsUI();return}
  if(b.id==='theme'){const r=b.getBoundingClientRect();setTheme(r.left+r.width/2,r.top+r.height/2);return}
- if(b.id==='tvOn'){closeMenu();closeSheet();TV=true;render();try{await document.documentElement.requestFullscreen?.()}catch(x){}return}
+ if(b.id==='tvOn'||d.tvon!=null){closeMenu();closeSheet();TV=true;render();try{await document.documentElement.requestFullscreen?.()}catch(x){}return}
  if(b.id==='tvOff'){TV=false;render();try{if(document.fullscreenElement)await document.exitFullscreen()}catch(x){}return}
  if(b.id==='copyRecap'){copy(recap());return}
  if(b.id==='lockB'){closeMenu();await new Promise(r=>setTimeout(r,250));if(LOCKED){const v=await otp('Déverrouiller','Entre le code à 4 chiffres.',c=>c===S.lockCode);if(v){LOCKED=false;try{localStorage.removeItem('tavlock')}catch(x){}render();toast('Déverrouillé')}return}
@@ -1028,8 +1030,8 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.bn){g.set.bCount=+d.bn;save();return}
  if(b.id==='bDraw'||b.id==='bClr'){const t=g.t;if(t&&!canB(t))return;if(t)snap();const ids=b.id==='bClr'?[]:(t?t.players:regList()).map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
   g.bounties=ids.slice(0,effB());if(t)t.players.forEach(p=>{p.bounty=g.bounties.includes(p.id);p.bv=p.bounty?+g.set.bAmt:0});UI.justDrew=true;save();toast(g.bounties.length?g.bounties.length+' bounty tirés':'Bounty enlevés');return}
- if(b.id==='start'){const ps=regList().map(p=>{const bo=g.bounties.includes(p.id);return{id:p.id,name:p.name,lives:g.reg[p.id],start:g.reg[p.id],bounty:bo,bv:bo?+g.set.bAmt:0,bw:0,out:false,outSeq:0,rebuys:0}});
-  g.t={players:ps,round:0,matches:[],bye:null,lastBye:null,lastOpp:{},met:{},elims:[],seq:0,deal:false};undo=[];prevLives={};draw();tab='ronde';save();render(true);announce();return}
+ if(b.id==='start'){snap();const ps=regList().map(p=>{const bo=g.bounties.includes(p.id);return{id:p.id,name:p.name,lives:g.reg[p.id],start:g.reg[p.id],bounty:bo,bv:bo?+g.set.bAmt:0,bw:0,out:false,outSeq:0,rebuys:0}});
+  g.t={players:ps,round:0,matches:[],bye:null,lastBye:null,lastOpp:{},met:{},elims:[],seq:0,deal:false};undo=undo.slice(-1);prevLives={};draw();tab='ronde';save();render(true);announce();return}
  if(b.id==='discard'){if(await ask('C’était un test ou le tournoi est annulé? Il ne sera pas ajouté à la saison et les joueurs restent dans la ligue.','Ne pas enregistrer')){finishTournament(false);tab='joueurs';save();render(true);toast('Tournoi fermé sans enregistrer')}return}
  if(b.id==='endSave'){finishTournament(true);tab='saison';save();render(true);toast('Tournoi ajouté à la saison');return}
  if(b.id==='endT'){closeSheet();await new Promise(r=>setTimeout(r,450));if(isOver()){if(await ask('Terminer et ajouter ce tournoi à la saison?','Terminer')){finishTournament(true);tab='saison';save();render(true)}}
