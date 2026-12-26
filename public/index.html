@@ -524,6 +524,17 @@ textarea{width:100%;min-height:200px;border:0;border-radius:14px;background:rgb(
 .tvm .hearts{display:flex;flex-wrap:nowrap;gap:.09em;height:.6em;margin-top:.08em}#tv .tvm .hearts i{width:.54em;height:.54em}#tv .tvm .hearts b{font-size:.5em}
 .tvs{flex:none;display:flex;align-items:center;gap:16px}.tvf{flex:1 1 0;min-width:0;overflow:hidden}.tvf>.tw{font-size:clamp(15px,2.8vmin,28px);font-weight:600}.tvf .tw>span{margin-right:1.4em}.tvf i{font-style:normal;font-weight:500;color:var(--mute);margin-right:.5em}.tvf:not(:has(span span)){flex:0 0 0}
 .tvg[data-mk] .tvm{padding:0}#tv .tvg[data-mk] .tp{height:100%}
+.rcg{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(8px,1.6vmin,18px);font-variant-numeric:tabular-nums}
+.rcp{min-width:0;min-height:0;overflow:hidden;border-radius:26px;padding:.9em 1.1em;background:rgb(var(--fg)/.05);box-shadow:inset 0 0 0 .5px rgb(var(--fg)/.12)}
+.rcg h3{margin:0 0 .5em;font-size:.85em;font-weight:600;color:var(--gold)}.rcg .rc2{margin-top:1.2em}.rcg sup{font-size:.55em}.rcg small{font-size:.72em;font-weight:500;color:var(--mute)}
+.rch,.rcr{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.1em 4.6em;gap:.5em;align-items:baseline;white-space:nowrap}.rct.wb>div{grid-template-columns:2.2em minmax(0,1fr) 4.1em 3.9em 4.6em}
+.rch{font-size:1em;color:var(--mute);margin-top:-1.9em}.rch span{font-size:.72em}.rch>:nth-child(n+3),.rcr>:nth-child(n+3){text-align:right}
+.rcr{padding:.34em 0;border-top:.5px solid var(--line)}.rch+.rcr{border-top:0}.rcr b{font-weight:650}.rcr strong{font-weight:750}.rcr>span{color:var(--mute)}.rcr .rcn{color:var(--ink);font-weight:700}.rcr.one b,.rcr.one strong{font-size:1.16em}.rcp b,.rco span{display:block;min-width:0;white-space:nowrap}
+.rco{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:.32em .9em;font-size:.84em}.rco span{white-space:nowrap}.rco i{font-style:normal;color:var(--mute);display:inline-block;min-width:2.3em}
+.rcb>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .6em;padding:.34em 0;border-top:.5px solid var(--line);white-space:nowrap}.rcb>div:first-child,.rcm>div:first-child{border-top:0}.rcb b{font-weight:650}.rcb small{grid-column:1/-1}
+.rcm>div{display:flex;justify-content:space-between;gap:.6em;padding:.3em 0;border-top:.5px solid var(--line);white-space:nowrap}.rce{margin:0;font-size:.85em;color:var(--mute)}
+.rcg:not(.m) [style*="--i"]{animation:sIn 1s var(--E) both;animation-delay:calc(var(--i)*.06s)}
+@media(max-width:700px){.rcg{display:block;overflow-y:auto;font-size:14px}.rcr b{white-space:normal}.rcp{overflow:visible;margin-bottom:10px}}
 .tck{display:grid;place-items:center;width:1em;height:1em;border-radius:50%;box-shadow:inset 0 0 0 max(1.5px,.05em) rgb(var(--fg)/.35)}.tck svg{width:.62em;height:.62em;fill:none;stroke:var(--pri);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}.win .tck{background:var(--pri-ink);box-shadow:none}.win .tck svg{opacity:1}
 .tvw{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.tvn{width:100%;margin-top:10px}.tvn .tn{line-height:1.3}
 .tvm .p.lose{opacity:.5;transition:opacity .8s var(--E)}
@@ -850,14 +861,29 @@ function moreSheet(){const g=G(),t=g.t,a=t.players.filter(p=>!p.out);
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b w sm" data-close>Fermer</button></div>`)}
 
 /* plein écran : pensé pour quelqu'un qui n'est pas à l'aise avec la technologie. Une consigne à la fois, de gros boutons toujours visibles, tout se fait ici du choix des joueurs au champion. */
-function tvBar(){if(RO)return'';const g=G(),t=g.t,un=`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`;
+function tvBar(){if(isOver()&&!UI.rc)return `<div class="tvc">${RO?'':`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`}<button class="b w go" id="tvRc">Voir les résultats</button></div>`;
+ if(RO)return isOver()?'<div class="tvc"><button class="b" id="tvRc">Revoir le champion</button></div>':'';const g=G(),t=g.t,un=`<button class="b" id="undo" ${undo.length?'':'disabled'}>J’ai fait une erreur</button>`;
  if(!t){const n=regList().length,bn=g.bounties.filter(id=>g.reg[id]!=null).length;if(!g.bank.length)return'';
   return `<div class="tvc">${lastIds().some(id=>g.reg[id]==null)?'<button class="b" id="sameB">Mêmes que la dernière fois</button>':''}<button class="b" id="${bn?'bClr':'bDraw'}" ${n<2?'disabled':''}>${bn?'Enlever les bounty':'Tirer '+effB()+' bounty'}</button><button class="b w ${n<2?'':'go'}" id="start" ${n<2?'disabled':''}>Commencer le tournoi</button></div>`}
- if(isOver())return `<div class="tvc">${un}<button class="b w go" id="endSave">Terminer et garder les résultats</button></div>`;
+ if(isOver())return `<div class="tvc">${un}<button class="b" id="tvRc">Revoir le champion</button><button class="b w go" id="endSave">Terminer et garder les résultats</button></div>`;
  const left=t.matches.filter(m=>!m.w).length;
  return `<div class="tvc">${un}${+g.set.roundMin>0?`<button class="b" id="tPause">${t.tRun?'Arrêter le temps':'Repartir le temps'}</button>`:''}<button class="b" id="more">Autres options</button><button class="b w ${left?'':'go'}" id="next" ${left?'disabled':''}>${left?`Encore ${left} match${left>1?'s':''}`:'Ronde suivante'}</button></div>`}
 
 /* tout le tournoi tient sur l'écran, sans défiler : fitTV choisit les colonnes et la plus grande taille possible */
+/* récapitulatif de fin : positions, argent gagné, bounty, caisse */
+function vRecap(){const g=G(),t=g.t,r=results(),m=cash(),o=n=>n+(n===1?'<sup>er</sup>':'<sup>e</sup>'),paid=r.filter(x=>x.prize+x.bounty>0||x.place===1),rest=r.filter(x=>!paid.includes(x)),hasB=r.some(x=>x.bounty>0);let k=0;const mo=n=>money(n).replace(/,00(?=\s*\$)/,''),I=()=>`style="--i:${k++}"`;
+ const kills=t.elims.filter(e=>e.amt>0&&e.by),own=t.players.filter(p=>!p.out&&p.bv>0),given=r.reduce((a,x)=>a+x.prize+x.bounty,0),left=Math.round((m.purse+m.bounty-given)*100)/100;
+ const eur=v=>v>0?mo(v):'—';
+ return `<div class="rcg m"><section class="rcp"><h3>Argent gagné</h3><div class="rct ${hasB?'wb':''}"><div class="rch"><span></span><span></span><span>Position</span>${hasB?'<span>Bounty</span>':''}<span>Total</span></div>
+ ${paid.map(x=>`<div class="rcr ${x.place===1?'one':''}" ${I()}><span class="rcn">${o(x.place)}</span><b>${esc(x.p.name)}</b><span>${eur(x.prize)}</span>${hasB?`<span>${eur(x.bounty)}</span>`:''}<strong>${mo(x.prize+x.bounty)}</strong></div>`).join('')}</div>
+ ${rest.length?`<h3 class="rc2">Les autres positions</h3><div class="rco">${rest.map(x=>`<span ${I()}><i>${o(x.place)}</i>${esc(x.p.name)}</span>`).join('')}</div>`:''}</section>
+ <section class="rcp"><h3>Bounty</h3>${kills.length||own.length?`<div class="rcb">${kills.map(e=>`<div ${I()}><b>${esc(P(e.by)?.name)}</b><strong>${mo(e.amt)}</strong><small>a éliminé ${esc(P(e.victim)?.name)}</small></div>`).join('')}${own.map(p=>`<div ${I()}><b>${esc(p.name)}</b><strong>${mo(p.bv)}</strong><small>garde son bounty, jamais éliminé</small></div>`).join('')}</div>`:'<p class="rce">Aucun bounty dans ce tournoi.</p>'}
+ <h3 class="rc2">L’argent du tournoi</h3><div class="rcm">${[['Encaissé',m.pot,`${m.n} joueurs${m.rb?', '+m.rb+' rachat'+(m.rb>1?'s':''):''}`],['Salle',m.house],['Bourse',m.purse],...(m.bounty?[['Bounty',m.bounty]]:[]),...(left>.009?[['Pas distribué',left]]:[])].map(([l,v,s])=>`<div ${I()}><span>${l}${s?` <small>${s}</small>`:''}</span><strong>${mo(v)}</strong></div>`).join('')}</div></section></div>`}
+/* chaque panneau prend la plus grande taille qui tient ; un nom très long rapetisse seul */
+function fitRecap(){const c=$('#tv .rcg');if(!c)return;c.classList.add('m');if(innerWidth>700)for(const p of c.querySelectorAll('.rcp')){const nm=[...p.querySelectorAll('b,.rco span')];let lo=8,hi=c.clientHeight*.062;
+  const ok=f=>{p.style.fontSize=f+'px';return p.scrollHeight<=p.clientHeight+1&&nm.every(e=>e.scrollWidth*.74<=e.clientWidth)&&[...p.querySelectorAll('.rcr,.rch,.rcb>div,.rcm>div')].every(e=>e.scrollWidth<=e.clientWidth+1||nm.some(n=>e.contains(n)&&n.scrollWidth>n.clientWidth))};
+  for(let i=0;i<9;i++){const f=(lo+hi)/2;if(ok(f))lo=f;else hi=f}p.style.fontSize=lo+'px';nm.forEach(e=>{if(e.scrollWidth>e.clientWidth)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*e.clientWidth/e.scrollWidth*.985+'px'})}
+ c.classList.remove('m')}
 function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name,ED=!RO;
  const nm=(p,b)=>`<span class="tn d"><span class="tw">${esc(p.name)}${b||''}</span></span>`,foot=i=>`<div class="tvs"><span class="tvf"><span class="tw">${i||''}</span></span>${tvBar()}</div>`;
  const hd=(ti,say,clk)=>`<div class="tvh"><div class="d" data-dec="tvt">${ti}</div><span class="tvi">${say}</span>${clk||''}<button class="b" id="tvOff">Sortir</button></div>`;
@@ -865,10 +891,11 @@ function vTV(){const g=G(),t=g.t,name=S.leagues.find(l=>l.id===S.cur).name,ED=!R
   if(!L.length)return hd('Tournoi',ED?'La banque est vide. Touche Sortir et ajoute des joueurs.':'Le tournoi va commencer.')+'<div class="tvw"></div>'+foot();
   return hd(ED?'Qui joue?':'Inscriptions',ED?(n?`${n} choisi${n>1?'s':''}${n>1?'. Ensuite, touche « Commencer »':''}`:'Touche le nom de chaque joueur présent'):`${n} joueur${n>1?'s':''}`)+`<div class="tvg" data-rows="1" ${ED?'data-mk="1"':''}>${L.map(p=>{const on=g.reg[p.id]!=null,b=on&&g.bounties.includes(p.id)?BB(g.set.bAmt):'';return `<div class="tvm">${ED?`<button class="p tp ${on?'win':''}" data-reg="${p.id}" role="checkbox" aria-checked="${on}">${nm(p,b)}<span class="tck">${CHECK}</span></button>`:`<div class="p">${nm(p,b)}</div>`}</div>`}).join('')}</div>`+foot()}
  const alive=t.players.filter(p=>!p.out);
+ if(!isOver())UI.rc=false;else if(UI.rc)return hd('Résultats',t.deal?'Entente entre les derniers joueurs':esc(alive[0]?.name||'')+' gagne le tournoi')+vRecap()+foot();
  if(isOver())return hd(t.deal?'Entente':'Champion',esc(name))+`<div class="tvw"><div class="pot tvpot" aria-hidden="true"><span class="pocket"></span><i class="cue"></i><span class="b3 bk"><canvas data-ball="noire"></canvas></span><span class="b3 wh"><canvas data-ball="blanche"></canvas></span></div><div class="tvn late">${alive.map(p=>nm(p)).join('')}</div></div>`+foot();
  const nT=+g.set.tables,pr=alive.filter(p=>p.bv>0),left=t.matches.some(m=>!m.w);
  return hd(alive.length===2?'Finale':alive.length===3?'Finale à trois':'Ronde '+t.round,ED?(left?'Touche le nom de celui qui a gagné':'C’est fini. Touche « Ronde suivante »'):`${alive.length} en vie`,+g.set.roundMin>0?`<div class="clk ${clockOver()?'over':''}">${clockTxt()}</div>`:'')+`<div class="tvg" data-rows="2" ${nT>0?'data-tb="1"':''}>${t.matches.map((m,i)=>`<div class="tvm">${nT>0?`<span class="lbl tbl">${i<nT?'Table '+(i+1):'En attente'}</span>`:''}${[m.a,m.b].map(id=>{const p=P(id),c=m.w?(m.w===id?'win':'lose'):'',b=`<span class="tl">${nm(p,primeTag(p))}${dots(p)}</span>${WK(m,id,ED)}`;return ED?`<button class="p tp ${c}" data-w="${i}" data-id="${id}" aria-pressed="${m.w===id}">${b}</button>`:`<div class="p ${c}">${b}</div>`}).join('')}</div>`).join('')}</div>`+foot((t.bye?`<span><i>Libre</i>${esc(P(t.bye).name)}</span>`:'')+(pr.length&&!ED?`<span><i>Bounty</i>${pr.map(p=>esc(p.name)+' '+money(p.bv)).join(', ')}</span>`:''))}
-function fitTV(){const tv=$('#tv');if(!TV||tv.hidden)return;const w100=el=>{el.style.fontSize='100px';const w=el.firstElementChild.offsetWidth;el.style.fontSize='';return w||1};
+function fitTV(){const tv=$('#tv');if(!TV||tv.hidden)return;fitRecap();const w100=el=>{el.style.fontSize='100px';const w=el.firstElementChild.offsetWidth;el.style.fontSize='';return w||1};
  const s=tv.querySelector('.tvf>.tw');if(s){const W=s.parentElement.clientWidth;s.style.fontSize='';const w=s.offsetWidth;if(w>W)s.style.fontSize=Math.max(11,parseFloat(getComputedStyle(s).fontSize)*W/w*.98)+'px'}
  const ch=tv.querySelector('.tvn');if(ch){const N=[...ch.children],W=ch.clientWidth,H=tv.clientHeight*.44/N.length/1.3;for(const n of N){const w=w100(n);n.style.fontSize=Math.min(220,H,W/w*98)+'px'}return}
  const gr=tv.querySelector('.tvg');if(!gr||!gr.children.length)return;
@@ -1001,6 +1028,7 @@ document.addEventListener('click',async e=>{if(suppressClick){suppressClick=fals
  if(d.fs){document.documentElement.dataset.fs=d.fs;try{localStorage.setItem('tavfs',d.fs)}catch(x){}for(const x of $$('#fsSeg button'))x.classList.toggle('on',x.dataset.fs===d.fs);fsUI();return}
  if(b.id==='theme'){const r=b.getBoundingClientRect();setTheme(r.left+r.width/2,r.top+r.height/2);return}
  if(b.id==='tvOn'||d.tvon!=null){closeMenu();closeSheet();TV=true;render();try{await document.documentElement.requestFullscreen?.()}catch(x){}return}
+ if(b.id==='tvRc'){UI.rc=!UI.rc;render();return}
  if(b.id==='tvOff'){TV=false;render();try{if(document.fullscreenElement)await document.exitFullscreen()}catch(x){}return}
  if(b.id==='copyRecap'){copy(recap());return}
  if(b.id==='lockB'){closeMenu();await new Promise(r=>setTimeout(r,250));if(LOCKED){const v=await otp('Déverrouiller','Entre le code à 4 chiffres.',c=>c===S.lockCode);if(v){LOCKED=false;try{localStorage.removeItem('tavlock')}catch(x){}render();toast('Déverrouillé')}return}
