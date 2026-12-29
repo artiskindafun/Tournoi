@@ -585,6 +585,8 @@ function norm(x){
  for(const lg of x.leagues){const old=!!x.L[lg.id]?.set&&x.L[lg.id].set.clsR!==3,l=x.L[lg.id]=Object.assign(newLeague(),x.L[lg.id]||{});l.set=Object.assign(JSON.parse(JSON.stringify(DSET)),l.set||{});l.set.classes=old?{...DSET.classes}:Object.fromEntries(CLS.map(k=>[k,+l.set.classes?.[k]||DSET.classes[k]]));l.set.clsV=2;l.set.clsR=3;
   /* changement de barème : les vies restent, la classe suit les vies */
   l.bank.forEach(p=>{p.cls=p.cls||'';if(old&&(p.cls||+p.lives!==+l.set.defLives))p.cls=CLS.find(k=>l.set.classes[k]===+p.lives)||'';if(!CLS.includes(p.cls))p.cls=''});
+  /* banque toujours en ordre alphabétique */
+  l.bank.sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr',{sensitivity:'base'}));
   if(l.t){const t=l.t;t.elims=t.elims||[];t.players.forEach(p=>{if(p.bv==null)p.bv=p.bounty?+l.set.bAmt:0;if(p.bw==null)p.bw=0;p.rebuys=p.rebuys||0;if(p.out&&p.outRound==null){const e=t.elims.find(e=>e.victim===p.id);p.outRound=e?e.round:0}});
    t.elims.forEach(e=>{if(e.amt==null){e.amt=e.bounty?+l.set.bAmt:0;e.carry=0;e.bvOld=e.amt}})}}
  if(!x.L[x.cur])x.cur=x.leagues[0].id;return x}
@@ -909,7 +911,9 @@ function fitTV(){const tv=$('#tv');if(!TV||tv.hidden)return;fitRecap();const w10
  for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gp*(c-1))/c,chh=(H-gp*(r-1))/r;
   /* hauteur d'une carte en em : marges, puis par joueur le nom, les coeurs et l'espace */
   const em=.7+(tb?.75:0)+rows*(rows===2?2.14:1.35),fh=chh/em,fw=cw/(mx*.8/100+(rows===2?3.7:gr.dataset.mk?3:1.6)),f=Math.min(fh,fw,84);if(f>best.f+.3)best={f,c,cw}}
- const f=Math.max(9,best.f);gr.style.gridTemplateColumns=`repeat(${best.c||1},minmax(0,1fr))`;gr.style.gap=gp+'px';gr.style.fontSize=f+'px';
+ const f=Math.max(9,best.f);const R1=Math.ceil(n/(best.c||1));gr.style.gridTemplateColumns=`repeat(${rows===1?Math.ceil(n/R1):best.c||1},minmax(0,1fr))`;
+ /* liste de noms : l'ordre alphabétique descend colonne par colonne */
+ if(rows===1){gr.style.gridAutoFlow='column';gr.style.gridTemplateRows=`repeat(${R1},minmax(0,1fr))`}gr.style.gap=gp+'px';gr.style.fontSize=f+'px';
  names.forEach((el,i)=>{const av=el.clientWidth;if(ws[i]*f/100>av)el.style.fontSize=av/ws[i]*99+'px'})}
 {let r;const go=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(fitTV)};addEventListener('resize',go);document.addEventListener('fullscreenchange',()=>{go();setTimeout(go,400)});document.fonts?.ready.then(go)}
 
